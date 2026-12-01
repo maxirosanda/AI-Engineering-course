@@ -192,61 +192,11 @@ html,body{transition:background .3s,color .3s}
   a.round{text-decoration:none}
   .home svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .logo a{display:flex;align-items:center;text-decoration:none}
-
-  /* ===== Animaciones SVG ===== */
-  .viz{display:block;width:100%;height:auto;max-height:36vh}
-  .viz text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:15px;fill:var(--ink)}
-  .viz .grp{font-weight:700;fill:var(--muted);font-size:14px;letter-spacing:.04em}
-  .viz .t-ok{fill:var(--ok);font-weight:700} .viz .t-bad{fill:var(--bad);font-weight:700}
-  .viz .ah.c{fill:var(--orange)}
-  .cap{font-size:clamp(.72rem,1.05vw,.88rem)!important;color:var(--muted);text-align:center;margin-top:.4vh}
-  .viz.anim{max-height:40vh}
-  .anim .box{fill:var(--card);stroke:var(--node-line);stroke-width:2}
-  .anim .box.m{fill:var(--peach);stroke:var(--orange)}
-  .anim .box.o{fill:var(--orange);stroke:var(--orange)}
-  .anim text.wt{fill:#fff;font-weight:700}
-  .anim text.b{font-weight:700}
-  .anim .arr{stroke:var(--orange);stroke-width:3;fill:none}
-  .anim .wire{stroke:var(--line);stroke-width:3;fill:none}
-  .anim .sm{font-size:13px;fill:var(--muted)}
-  .anim .mono{font-family:"JetBrains Mono",Consolas,monospace;font-size:13px}
-  .anim .tok{fill:var(--orange);stroke:var(--ink);stroke-width:3}
-  .anim .ghost{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:5 4}
-  .anim .fbar{fill:var(--peach);stroke:var(--orange);stroke-width:1.5}
-  .anim .grow{transform-box:fill-box;transform-origin:left center}
-  .anim .cell{fill:var(--card);stroke:var(--line)}
-  .anim .win{fill:none;stroke:var(--orange);stroke-width:3}
-  .anim .band{fill:none;stroke:var(--ok);stroke-width:3;stroke-dasharray:7 5}
-  .anim .ph{stroke:var(--ink);stroke-width:2;stroke-dasharray:4 4}
-  .anim .w1,.anim .w2,.anim .p1,.anim .p2{opacity:0}
-  .anim .st1,.anim .st2,.anim .st3,.anim .st4,.anim .tok5,.anim .tok7,.anim .ret,.anim .w1,.anim .w2,.anim .w3,.anim .p1,.anim .p2{
-    animation-duration:12s;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
-  .anim .g1,.anim .g2,.anim .g3,.anim .ph,.anim .ap40,.anim .ap60{animation-duration:10s;animation-iteration-count:infinite;animation-timing-function:linear}
-  .anim .st1{animation-name:kst1} .anim .st2{animation-name:kst2} .anim .st3{animation-name:kst3} .anim .st4{animation-name:kst4}
-  .anim .tok5{animation-name:ktok5} .anim .tok7{animation-name:ktok7} .anim .ret{animation-name:kret}
-  .anim .w1{animation-name:kw1} .anim .w2{animation-name:kw2} .anim .w3{animation-name:kw3} .anim .p1{animation-name:kp1} .anim .p2{animation-name:kp2}
-  .anim .g1{animation-name:kg1} .anim .g2{animation-name:kg2} .anim .g3{animation-name:kg3} .anim .ph{animation-name:kph}
-  .anim .ap40{animation-name:kap40} .anim .ap60{animation-name:kap60}
-  @keyframes kst1{0%{opacity:0}6%,94%{opacity:1}100%{opacity:0}}
-  @keyframes kst2{0%,22%{opacity:0}28%,94%{opacity:1}100%{opacity:0}}
-  @keyframes kst3{0%,42%{opacity:0}48%,94%{opacity:1}100%{opacity:0}}
-  @keyframes kst4{0%,64%{opacity:0}70%,94%{opacity:1}100%{opacity:0}}
-  @keyframes ktok5{0%,4%{transform:translate(var(--x0),var(--y0))}10%,22%{transform:translate(var(--x1),var(--y1))}30%,42%{transform:translate(var(--x2),var(--y2))}50%,62%{transform:translate(var(--x3),var(--y3))}72%,100%{transform:translate(0,0)}}
-  @keyframes ktok7{0%,3%{transform:translate(var(--x0),var(--y0))}8%,16%{transform:translate(var(--x1),var(--y1))}24%,32%{transform:translate(var(--x2),var(--y2))}40%,48%{transform:translate(var(--x1),var(--y1))}56%,64%{transform:translate(var(--x3),var(--y3))}72%,80%{transform:translate(var(--x1),var(--y1))}88%,100%{transform:translate(0,0)}}
-  @keyframes kret{0%,22%{opacity:0;transform:translate(var(--dx),0)}24%{opacity:1;transform:translate(var(--dx),0)}32%,100%{opacity:1;transform:translate(0,0)}}
-  @keyframes kw1{0%,9%{opacity:0}11%,38%{opacity:1}40%,100%{opacity:0}}
-  @keyframes kw2{0%,41%{opacity:0}43%,70%{opacity:1}72%,100%{opacity:0}}
-  @keyframes kw3{0%,73%{opacity:0}75%,100%{opacity:1}}
-  @keyframes kp1{0%,25%{opacity:0}27%,48%{opacity:1}50%,100%{opacity:0}}
-  @keyframes kp2{0%,49%{opacity:0}51%,70%{opacity:1}72%,100%{opacity:0}}
-  @keyframes kg1{0%{transform:scaleX(0)}20%,100%{transform:scaleX(1)}}
-  @keyframes kg2{0%,20%{transform:scaleX(0)}40%,100%{transform:scaleX(1)}}
-  @keyframes kg3{0%,40%{transform:scaleX(0)}60%,100%{transform:scaleX(1)}}
-  @keyframes kph{0%{transform:translate(-600px,0)}60%,100%{transform:translate(0,0)}}
-  @keyframes kap40{0%,39%{opacity:0}42%,100%{opacity:1}}
-  @keyframes kap60{0%,59%{opacity:0}62%,100%{opacity:1}}
-  @media (prefers-reduced-motion:reduce){.anim *{animation:none!important}}
-  @media print{.anim *{animation:none!important}}
+  /* ===== Diapositiva interactiva del grafo ===== */
+  .viz .calle{stroke:var(--node-line);stroke-width:2.5}
+  .viz .calle.usada{stroke:var(--orange);stroke-width:5}
+  .viz .lugar{fill:var(--peach);stroke:var(--orange);stroke-width:3}
+  .viz .lugar.actual{fill:var(--orange);stroke:var(--ink)}
 </style>
 <script>try{var q=new URLSearchParams(location.search).get('tema');var t=(q==='dark'||q==='light')?q:localStorage.getItem('curso-theme');if(q==='dark'||q==='light')localStorage.setItem('curso-theme',q);if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
@@ -319,6 +269,29 @@ html,body{transition:background .3s,color .3s}
     <div class="card bad"><span class="tag bad">con if/else y loops de chat</span><p class="small">Código <b>frágil</b>, difícil de depurar y casi imposible de escalar.</p></div>
     <div class="card ok"><span class="tag ok">con LangGraph</span><p class="small">El flujo se modela como un <b>grafo de estado</b>: pasos, decisiones y vueltas atrás, a la vista.</p></div>
   </div>
+</section>
+
+<!-- Qué es un grafo -->
+<section class="slide">
+  <span class="tag" style="align-self:flex-start">La idea básica</span>
+  <h2>¿Qué es un grafo?</h2>
+  <p>Es una forma de dibujar <b>cosas</b> y <b>cómo se conectan</b> entre sí. Nada más. (No es un gráfico de barras ni de torta.)</p>
+  <div class="card">
+    <h3>🗺️ Tu barrio, dibujado como grafo</h3>
+    <svg class="viz" viewBox="0 0 520 205" style="overflow:visible" role="img" aria-label="Grafo con flechas: de Casa a Trabajo, de Trabajo a Súper o al Gimnasio, del Gimnasio al Súper y del Súper a Casa"><defs><marker id="punta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" style="fill:context-stroke"/></marker></defs><line class="calle" data-calle="casa-trabajo" x1="94.2" y1="100.3" x2="242.9" y2="50.7" marker-end="url(#punta)"/><line class="calle" data-calle="trabajo-super" x1="260.0" y1="60.0" x2="260.0" y2="147.0" marker-end="url(#punta)"/><line class="calle" data-calle="super-casa" x1="245.8" y1="160.3" x2="97.1" y2="110.7" marker-end="url(#punta)"/><line class="calle" data-calle="trabajo-gym" x1="275.0" y1="45.0" x2="432.0" y2="45.0" marker-end="url(#punta)"/><line class="calle" data-calle="gym-super" x1="437.3" y1="53.0" x2="275.2" y2="155.4" marker-end="url(#punta)"/><circle class="lugar" data-lugar="casa" cx="80" cy="105" r="13"/><text x="80" y="139" text-anchor="middle" style="font-weight:700">Casa</text><circle class="lugar" data-lugar="trabajo" cx="260" cy="45" r="13"/><text x="260" y="23" text-anchor="middle" style="font-weight:700">Trabajo</text><circle class="lugar" data-lugar="super" cx="260" cy="165" r="13"/><text x="260" y="199" text-anchor="middle" style="font-weight:700">Súper</text><circle class="lugar" data-lugar="gym" cx="450" cy="45" r="13"/><text x="450" y="23" text-anchor="middle" style="font-weight:700">Gimnasio</text></svg>
+    <p class="small" id="relato" aria-live="polite" style="text-align:center;margin-top:1vh"></p>
+    <div class="flow" style="margin-top:1vh">
+      <label class="small"><input type="checkbox" id="entrenar"> Hoy toca entrenar</label>
+      <button class="btn-orange" id="paso" type="button">Dar un paso</button>
+      <button class="btn-orange" id="reiniciar" type="button">Reiniciar</button>
+    </div>
+  
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Nodos: las cosas</h3><p class="small">Los <b>puntos</b> del dibujo. Acá, los lugares: tu casa, el trabajo, el súper.</p></div>
+    <div class="card"><h3>Aristas: las conexiones</h3><p class="small">Las <b>flechas</b> que unen los puntos. Acá, calles de <b>un solo sentido</b>.</p></div>
+  </div>
+  <p class="note">En LangGraph es lo mismo: cada <b>nodo</b> es una <b>tarea</b> y cada <b>flecha</b> dice <b>qué tarea sigue</b>.</p>
 </section>
 
 <!-- 4 · Cadenas vs grafos -->
@@ -874,26 +847,11 @@ db = MockVectorDB()
     <div class="node o">Responder<small>cuando ya no hacen falta herramientas</small></div>
   </div>
   <p>En LangGraph se arma con <b>dos nodos y una arista condicional</b>:</p>
-  <div class="card" style="padding:1vh 1vw">
-    <svg class="viz anim" style="max-height:34vh" viewBox="0 0 900 270" role="img" aria-label="Animación del ciclo ReAct: la ejecución va de START al agente, del agente a las herramientas, vuelve al agente y termina en END, mientras la lista de mensajes del estado crece de uno a cuatro">
-      <defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path class="ah c" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-      <rect class="box" x="20" y="100" width="90" height="40" rx="20"/><text class="b" x="65" y="126" text-anchor="middle">START</text>
-      <line class="arr" x1="114" y1="120" x2="212" y2="120" marker-end="url(#ah5)"/>
-      <rect class="box m" x="220" y="90" width="140" height="60" rx="12"/><text class="b" x="290" y="116" text-anchor="middle">agent</text><text class="sm" x="290" y="136" text-anchor="middle">el LLM</text>
-      <path class="arr" d="M360,104 C420,66 460,66 514,102" marker-end="url(#ah5)"/><text class="sm" x="440" y="58" text-anchor="middle">pidió una herramienta</text>
-      <path class="arr" d="M520,136 C460,174 420,174 366,138" marker-end="url(#ah5)"/><text class="sm" x="440" y="192" text-anchor="middle">resultado</text>
-      <rect class="box" x="520" y="90" width="140" height="60" rx="12"/><text class="b" x="590" y="116" text-anchor="middle">tools</text><text class="sm" x="590" y="136" text-anchor="middle">ToolNode</text>
-      <line class="arr" x1="290" y1="154" x2="290" y2="212" marker-end="url(#ah5)"/><text class="sm" x="300" y="188">sin tool_calls</text>
-      <rect class="box o" x="245" y="218" width="90" height="40" rx="20"/><text class="wt" x="290" y="244" text-anchor="middle">END</text>
-      <text class="grp" x="700" y="40">state["messages"]</text>
-      <rect class="box" x="690" y="52" width="200" height="150" rx="12"/>
-      <text class="sm st1" x="702" y="80">1 · Human: ¿clima en Madrid?</text>
-      <text class="sm st2" x="702" y="112">2 · AI: pide get_weather</text>
-      <text class="sm st3" x="702" y="144">3 · Tool: Soleado, 22°C</text>
-      <text class="sm st4" x="702" y="176">4 · AI: respuesta final</text>
-      <circle class="tok tok5" cx="249" cy="220" r="9" style="--x0:-225px;--y0:-118px;--x1:-25px;--y1:-128px;--x2:275px;--y2:-128px;--x3:-25px;--y3:-128px"/>
-    </svg>
-    <p class="cap">La animación se repite sola · El punto es la ejecución; a la derecha, cómo crece el historial</p>
+  <div class="flow">
+    <div class="node">START</div><span class="arrow">→</span>
+    <div class="node m">agent<small>el LLM con las tools</small></div><span class="arrow">→</span>
+    <div class="node">tools_condition<small>¿pidió una herramienta?</small></div><span class="arrow">→</span>
+    <div><div class="node" style="margin-bottom:.5vh">sí → tools → vuelve a agent<small>ToolNode ejecuta</small></div><div class="node o">no → END</div></div>
   </div>
   <p class="note">El LLM puede usar <b>tres herramientas distintas</b> antes de responder. Cada vuelta suma mensajes al historial (el pedido y la observación). <code>ToolNode</code> y <code>tools_condition</code> ya vienen hechos en <code>langgraph.prebuilt</code>.</p>
 </section>
@@ -1169,14 +1127,14 @@ Respuesta: "El cliente 102 tuvo 3 pedidos por un total de $14.500."</pre>
     while (overflows() && z > 0.4) { z = Math.round((z - 0.03) * 100) / 100; apply(); }
   }
   const sections = [
-    {name:'Por qué',         from:2,  to:4},
-    {name:'Estado y nodos',  from:5,  to:10},
-    {name:'Ejemplos',        from:11, to:15},
-    {name:'Tool calling',    from:16, to:19},
-    {name:'Ejercicio 1',     from:20, to:22},
-    {name:'ReAct y memoria', from:23, to:24},
-    {name:'Ejercicio 2',     from:25, to:28},
-    {name:'Pre-entrega 5',   from:29, to:31}
+    {name:'Por qué grafos',  from:2,  to:5},
+    {name:'Estado y nodos',  from:6,  to:11},
+    {name:'Ejemplos',        from:12,  to:16},
+    {name:'Tool calling',    from:17,  to:20},
+    {name:'Ejercicio 1',     from:21,  to:23},
+    {name:'ReAct y memoria', from:24,  to:25},
+    {name:'Ejercicio 2',     from:26,  to:29},
+    {name:'Pre-entrega 5',   from:30,  to:32}
   ];
   let i = 0;
   const bar = document.getElementById('bar'), count = document.getElementById('count');
@@ -1227,6 +1185,67 @@ Respuesta: "El cliente 102 tuvo 3 pedidos por un total de $14.500."</pre>
   show((parseInt(location.hash.slice(1)) || 1) - 1);
   window.addEventListener('resize', () => fit(slides[i]));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fit(slides[i]));
+</script>
+<script>
+  /* ===== El grafo del barrio, explicado con código ===== */
+  (() => {
+    // NODOS y ARISTAS: de cada lugar, a dónde se puede ir.
+    // Las calles tienen un solo sentido: casa → trabajo no implica trabajo → casa.
+    const grafo = {
+      casa:    ['trabajo'],
+      trabajo: ['super', 'gym'],   // acá hay dos caminos: hay que decidir
+      gym:     ['super'],
+      super:   ['casa']            // volver a casa cierra el CICLO
+    };
+    const nombres = { casa: 'a tu casa', trabajo: 'al trabajo', gym: 'al gimnasio', super: 'al súper' };
+
+    const entrenar = document.getElementById('entrenar');
+    const relato = document.getElementById('relato');
+
+    // ESTADO: lo que se recuerda mientras se recorre el grafo.
+    let actual, recorrido;
+
+    // ARISTA CONDICIONAL: una función que mira el estado y elige el próximo nodo.
+    // Solo en el trabajo hay que decidir; en los demás lugares hay una sola salida.
+    function siguiente(lugar) {
+      if (lugar === 'trabajo') return entrenar.checked ? 'gym' : 'super';
+      return grafo[lugar][0];
+    }
+
+    // Pinta el lugar donde estás y las calles que ya usaste.
+    function dibujar() {
+      document.querySelectorAll('[data-lugar]').forEach(c =>
+        c.classList.toggle('actual', c.dataset.lugar === actual));
+      document.querySelectorAll('[data-calle]').forEach(l => {
+        const usada = recorrido.some((n, k) => k > 0 && l.dataset.calle === recorrido[k - 1] + '-' + n);
+        l.classList.toggle('usada', usada);
+      });
+    }
+
+    // Vuelve al punto de partida y borra la memoria del recorrido.
+    function reiniciar() {
+      actual = 'casa';
+      recorrido = ['casa'];
+      relato.textContent = 'Estás en tu casa.';
+      dibujar();
+    }
+
+    // Avanza UNA arista: así se ejecuta un grafo, de a un nodo por vez.
+    function paso() {
+      // Si ya diste la vuelta completa, el clic siguiente empieza de nuevo.
+      if (actual === 'casa' && recorrido.length > 1) return reiniciar();
+      actual = siguiente(actual);
+      recorrido.push(actual);
+      relato.textContent = actual === 'casa'
+        ? 'Volviste a tu casa: completaste un ciclo.'
+        : 'Llegaste ' + nombres[actual] + '.';
+      dibujar();
+    }
+
+    document.getElementById('paso').onclick = paso;
+    document.getElementById('reiniciar').onclick = reiniciar;
+    reiniciar();
+  })();
 </script>
 </body>
 </html>
