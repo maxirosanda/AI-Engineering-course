@@ -322,58 +322,91 @@ html,body{transition:background .3s,color .3s}
   <p class="note">Lo más importante no es el ciclo en sí, sino la <b>gestión del estado</b>: una "memoria de trabajo" que persiste mientras el agente recorre el grafo.</p>
 </section>
 
-<!-- 5 · Estado -->
+<!-- 5 · Estado: código completo -->
 <section class="slide scroll">
   <span class="tag" style="align-self:flex-start">Concepto 1</span>
-  <h2>El Estado: la memoria compartida del grafo</h2>
-  <p class="small">🏭 Pensalo como una <b>línea de ensamblaje</b>: el Estado es el producto que viaja por la cinta, y cada estación (<b>nodo</b>) lo lee y le agrega piezas.</p>
-  <div class="grid" style="grid-template-columns:1.5fr 1fr;grid-template-rows:minmax(0,1fr);align-items:stretch">
-    <div class="card" style="padding:1vh .8vw"><span class="tag">Código completo y comentado</span>
-<pre><span class="c"># ---- 1. Imports: qué trae cada pieza ----</span>
+  <h2>El Estado en acción: un caso que termina con un humano</h2>
+  <div class="grid" style="grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);align-items:stretch">
+    <div class="card" style="padding:1vh .8vw"><span class="tag">Código completo y comentado · corre sin API keys</span>
+<pre><span class="c"># ---- 1. Imports ----</span>
 <span class="k">from</span> typing <span class="k">import</span> Annotated, TypedDict, List
-<span class="c">#   TypedDict -> diccionario con claves y tipos declarados</span>
-<span class="c">#   Annotated -> le pega una "regla" extra a un tipo</span>
-<span class="k">from</span> langchain_core.messages <span class="k">import</span> BaseMessage
-<span class="c">#   BaseMessage -> clase madre de HumanMessage, AIMessage...</span>
-<span class="k">from</span> langgraph.graph.message <span class="k">import</span> add_messages
-<span class="c">#   add_messages -> el "reducer": AGREGA mensajes al historial</span>
+<span class="k">from</span> langchain_core.messages <span class="k">import</span> BaseMessage, AIMessage  <span class="c"># AIMessage: un mensaje "del bot"</span>
+<span class="k">from</span> langgraph.graph <span class="k">import</span> StateGraph, START, END
+<span class="k">from</span> langgraph.graph.message <span class="k">import</span> add_messages       <span class="c"># el reducer de mensajes</span>
 
-<span class="c"># ---- 2. El esquema: qué datos viven en la memoria ----</span>
+<span class="c"># ---- 2. El estado: la memoria compartida ----</span>
 <span class="k">class</span> <span class="f">AgentState</span>(TypedDict):
+    messages: Annotated[List[BaseMessage], add_messages]  <span class="c"># CON reducer: lo nuevo se SUMA</span>
+    categoria: str       <span class="c"># SIN reducer: el valor nuevo REEMPLAZA al viejo</span>
+    is_escalated: bool   <span class="c"># ¿el caso ya pasó a un humano?</span>
 
-    <span class="c"># Historial de la charla (usuario + IA + herramientas).</span>
-    <span class="c"># Con reducer: lo nuevo se SUMA a lo anterior.</span>
-    messages: Annotated[List[BaseMessage], add_messages]
-
-    <span class="c"># Campos propios, SIN reducer: lo nuevo REEMPLAZA al valor viejo.</span>
-    is_escalated: bool    <span class="c"># ¿el caso pasó a un humano?</span>
-    current_step: str     <span class="c"># en qué paso del flujo vamos</span>
-
-<span class="c"># ---- 3. Un nodo que usa el estado ----</span>
+<span class="c"># ---- 3. Nodos: cada uno devuelve SOLO lo que cambia ----</span>
 <span class="k">def</span> <span class="f">clasificar</span>(state: AgentState):
-    ultimo = state[<span class="s">"messages"</span>][-<span class="w">1</span>]        <span class="c"># LEER: el último mensaje</span>
-    <span class="f">print</span>(<span class="s">"Analizando:"</span>, ultimo.content)
+    texto = state[<span class="s">"messages"</span>][-<span class="w">1</span>].content               <span class="c"># LEER: el último mensaje del usuario</span>
+    categoria = <span class="s">"urgente"</span> <span class="k">if</span> <span class="s">"no prende"</span> <span class="k">in</span> texto <span class="k">else</span> <span class="s">"normal"</span>   <span class="c"># clasificación simulada</span>
+    <span class="k">return</span> {
+        <span class="s">"categoria"</span>: categoria,                              <span class="c"># REEMPLAZA "sin_clasificar"</span>
+        <span class="s">"messages"</span>: [AIMessage(content=<span class="s">f"Clasifiqué tu caso como: {categoria}"</span>)],  <span class="c"># se SUMA</span>
+    }
 
-    <span class="c"># ESCRIBIR: devolvemos SOLO lo que cambia.</span>
-    <span class="c"># messages e is_escalated no se tocan: quedan como estaban.</span>
-    <span class="k">return</span> {<span class="s">"current_step"</span>: <span class="s">"clasificado"</span>}</pre>
-    </div>
-    <div class="card" style="padding:1vh .8vw;justify-content:flex-start">
-      <h3>👀 Qué pasa al correr el nodo</h3>
-      <table class="plain">
-        <tr><th>Campo</th><th>Antes</th><th>El nodo devuelve</th><th>Después</th></tr>
-        <tr><td>messages</td><td>[&quot;Mi router no prende&quot;]</td><td>—</td><td>igual</td></tr>
-        <tr><td>is_escalated</td><td>False</td><td>—</td><td>False</td></tr>
-        <tr><td>current_step</td><td>&quot;inicio&quot;</td><td>&quot;clasificado&quot;</td><td>&quot;clasificado&quot;</td></tr>
-      </table>
-      <p class="small" style="margin-top:1vh"><b>Tres ideas para quedarse:</b></p>
-      <ul class="small" style="padding-left:1.2em">
-        <li>El <b>estado</b> se declara una vez, en una clase.</li>
-        <li>Un <b>nodo</b> lee todo el estado pero devuelve <b>solo el cambio</b>.</li>
-        <li>El <b>reducer</b> decide si un campo se <b>suma</b> o se <b>reemplaza</b> (lo vemos en la próxima).</li>
-      </ul>
+<span class="k">def</span> <span class="f">responder</span>(state: AgentState):                       <span class="c"># camino de los casos "normales"</span>
+    <span class="k">return</span> {<span class="s">"messages"</span>: [AIMessage(content=<span class="s">"Probá reiniciar el equipo."</span>)]}
+
+<span class="k">def</span> <span class="f">escalar</span>(state: AgentState):                         <span class="c"># camino de los casos "urgentes"</span>
+    <span class="k">return</span> {
+        <span class="s">"is_escalated"</span>: <span class="k">True</span>,                              <span class="c"># REEMPLAZA False</span>
+        <span class="s">"messages"</span>: [AIMessage(content=<span class="s">"Te paso con una persona del equipo."</span>)],  <span class="c"># se SUMA</span>
+    }
+
+<span class="c"># ---- 4. La decisión (arista condicional): mira el estado y elige el camino ----</span>
+<span class="k">def</span> <span class="f">decidir</span>(state: AgentState):
+    <span class="k">return</span> <span class="s">"escalar"</span> <span class="k">if</span> state[<span class="s">"categoria"</span>] == <span class="s">"urgente"</span> <span class="k">else</span> <span class="s">"responder"</span>
+
+<span class="c"># ---- 5. Armar y compilar el grafo ----</span>
+g = StateGraph(AgentState)
+g.<span class="f">add_node</span>(<span class="s">"clasificar"</span>, clasificar)
+g.<span class="f">add_node</span>(<span class="s">"responder"</span>, responder)
+g.<span class="f">add_node</span>(<span class="s">"escalar"</span>, escalar)
+g.<span class="f">add_edge</span>(START, <span class="s">"clasificar"</span>)                         <span class="c"># entrada: siempre clasificamos primero</span>
+g.<span class="f">add_conditional_edges</span>(<span class="s">"clasificar"</span>, decidir,
+                        {<span class="s">"escalar"</span>: <span class="s">"escalar"</span>, <span class="s">"responder"</span>: <span class="s">"responder"</span>})
+g.<span class="f">add_edge</span>(<span class="s">"escalar"</span>, END)
+g.<span class="f">add_edge</span>(<span class="s">"responder"</span>, END)
+app = g.<span class="f">compile</span>()
+
+<span class="c"># ---- 6. Correrlo con un estado inicial ----</span>
+final = app.<span class="f">invoke</span>({
+    <span class="s">"messages"</span>: [(<span class="s">"user"</span>, <span class="s">"Mi router no prende"</span>)],
+    <span class="s">"categoria"</span>: <span class="s">"sin_clasificar"</span>,
+    <span class="s">"is_escalated"</span>: <span class="k">False</span>,
+})
+
+<span class="k">for</span> m <span class="k">in</span> final[<span class="s">"messages"</span>]:
+    <span class="f">print</span>(m.type, <span class="s">":"</span>, m.content)                      <span class="c"># human / ai / ai: ¡3 mensajes acumulados!</span>
+<span class="f">print</span>(final[<span class="s">"categoria"</span>], final[<span class="s">"is_escalated"</span>])     <span class="c"># urgente True</span></pre>
     </div>
   </div>
+</section>
+
+<!-- 5b · Estado: cómo evoluciona -->
+<section class="slide">
+  <span class="tag" style="align-self:flex-start">Concepto 1</span>
+  <h2>Cómo va cambiando el estado, paso a paso</h2>
+  <p class="small">Seguimos el caso <b>"Mi router no prende"</b> por el grafo del código anterior:</p>
+  <div class="flow">
+    <div class="node">START<small>estado inicial</small></div><span class="arrow">→</span>
+    <div class="node m">clasificar<small>categoria = "urgente"<br>+1 mensaje</small></div><span class="arrow">→</span>
+    <div class="node">decidir<small>¿es urgente?</small></div><span class="arrow">→</span>
+    <div><div class="node o" style="margin-bottom:.5vh">escalar<small>is_escalated = True<br>+1 mensaje</small></div><div class="node" style="opacity:.45">responder<small>no se usa en este caso</small></div></div><span class="arrow">→</span>
+    <div class="node">END</div>
+  </div>
+  <table>
+    <tr><th>Campo</th><th>1 · Inicio</th><th>2 · Después de clasificar</th><th>3 · Después de escalar</th></tr>
+    <tr><td>messages <small>(reducer: suma)</small></td><td>1 mensaje<br><small>user: "Mi router no prende"</small></td><td><b style="color:var(--orange)">2 mensajes</b><br><small>+ ai: "Clasifiqué tu caso como: urgente"</small></td><td><b style="color:var(--orange)">3 mensajes</b><br><small>+ ai: "Te paso con una persona…"</small></td></tr>
+    <tr><td>categoria <small>(sin reducer: reemplaza)</small></td><td>"sin_clasificar"</td><td><b style="color:var(--orange)">"urgente"</b></td><td>"urgente"</td></tr>
+    <tr><td>is_escalated <small>(sin reducer: reemplaza)</small></td><td>False</td><td>False</td><td><b style="color:var(--orange)">True</b></td></tr>
+  </table>
+  <p class="note">En <b style="color:var(--orange)">naranja</b>, lo que cambió en cada paso. Cada nodo devolvió <b>solo su cambio</b>: lo demás quedó intacto, y los mensajes <b>se acumularon</b> en vez de pisarse.</p>
 </section>
 
 <!-- 6 · Reducers -->
