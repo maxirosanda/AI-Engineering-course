@@ -393,26 +393,32 @@ html,body{transition:background .3s,color .3s}
         <span class="s">"messages"</span>: [AIMessage(content=<span class="s">"Te paso con una persona del equipo."</span>)],
     }
 
-<span class="c"># ---- 4. La decisión (el cruce de caminos) ----</span>
-<span class="c"># Mira la ficha y responde con el NOMBRE del próximo paso:</span>
+<span class="c"># ---- 4. La decisión: una FUNCIÓN DE ENRUTAMIENTO ----</span>
+<span class="c"># IMPORTANTE: decidir NO es un nodo. No se registra con add_node().</span>
+<span class="c"># LangGraph la ejecuta al salir de "clasificar" para elegir una ruta.</span>
 <span class="k">def</span> <span class="f">decidir</span>(state: AgentState):
-    <span class="c"># Si la categoría es "urgente" va a escalar; si no, a responder:</span>
-    <span class="k">return</span> <span class="s">"escalar"</span> <span class="k">if</span> state[<span class="s">"categoria"</span>] == <span class="s">"urgente"</span> <span class="k">else</span> <span class="s">"responder"</span>
+    <span class="k">if</span> state[<span class="s">"categoria"</span>] == <span class="s">"urgente"</span>:
+        <span class="k">return</span> <span class="s">"caso_urgente"</span>   <span class="c"># devuelve una ETIQUETA de ruta</span>
+    <span class="k">return</span> <span class="s">"caso_normal"</span>       <span class="c"># no devuelve el estado ni ejecuta otro nodo</span>
 
 <span class="c"># ---- 5. Armar el recorrido (el "mapa") ----</span>
-<span class="c"># Creamos un mapa vacío que usa nuestra ficha:</span>
 g = StateGraph(AgentState)
-<span class="c"># Ponemos las 3 estaciones en el mapa, cada una con un nombre y su tarea:</span>
-g.<span class="f">add_node</span>(<span class="s">"clasificar"</span>, clasificar)
-g.<span class="f">add_node</span>(<span class="s">"responder"</span>, responder)
-g.<span class="f">add_node</span>(<span class="s">"escalar"</span>, escalar)
-<span class="c"># Flecha fija: al empezar, siempre vamos a "clasificar":</span>
+<span class="c"># add_node(registro, función): acá sí registramos las 3 tareas que se ejecutan.</span>
+g.<span class="f">add_node</span>(<span class="s">"clasificar"</span>, clasificar)  <span class="c"># tarea 1</span>
+g.<span class="f">add_node</span>(<span class="s">"responder"</span>, responder)    <span class="c"># tarea 2</span>
+g.<span class="f">add_node</span>(<span class="s">"escalar"</span>, escalar)        <span class="c"># tarea 3</span>
+<span class="c"># ¿Por qué NO agregamos "decidir"? Porque solo elige una ruta: no es una estación.</span>
+<span class="c"># Flecha fija: START siempre lleva al nodo "clasificar".</span>
 g.<span class="f">add_edge</span>(START, <span class="s">"clasificar"</span>)
-<span class="c"># Flecha con decisión: al salir de "clasificar" se consulta a decidir()</span>
-<span class="c"># y, según lo que conteste, se va a "escalar" o a "responder":</span>
-g.<span class="f">add_conditional_edges</span>(<span class="s">"clasificar"</span>, decidir,
-                        {<span class="s">"escalar"</span>: <span class="s">"escalar"</span>, <span class="s">"responder"</span>: <span class="s">"responder"</span>})
-<span class="c"># Después de escalar o de responder, el programa termina:</span>
+<span class="c"># add_conditional_edges(origen, función_que_decide, mapa_de_rutas):</span>
+<span class="c"># 1) "clasificar": desde qué nodo se evalúa la decisión.</span>
+<span class="c"># 2) decidir: función que devuelve una etiqueta ("caso_urgente" o "caso_normal").</span>
+<span class="c"># 3) diccionario: traduce ETIQUETA -> NOMBRE DEL NODO DESTINO.</span>
+g.<span class="f">add_conditional_edges</span>(<span class="s">"clasificar"</span>, decidir, {
+    <span class="s">"caso_urgente"</span>: <span class="s">"escalar"</span>,   <span class="c"># si decidir() devuelve esta etiqueta, ejecutá el nodo escalar</span>
+    <span class="s">"caso_normal"</span>: <span class="s">"responder"</span>  <span class="c"># si devuelve esta otra, ejecutá responder</span>
+})
+<span class="c"># Después de cada nodo de trabajo, el programa termina:</span>
 g.<span class="f">add_edge</span>(<span class="s">"escalar"</span>, END)
 g.<span class="f">add_edge</span>(<span class="s">"responder"</span>, END)
 <span class="c"># compile() = dejar el mapa listo para usar:</span>
@@ -527,16 +533,33 @@ final = app.<span class="f">invoke</span>({
       <p class="small">El flujo <b>se bifurca</b> según lo que diga una <b>función de enrutamiento</b>.</p>
     </div>
   </div>
-<pre><span class="k">def</span> <span class="f">route_after_analysis</span>(state: AgentState):
-    <span class="k">if</span> state[<span class="s">"sentiment"</span>] == <span class="s">"negative"</span>:   <span class="c"># sentimiento negativo: escalamos</span>
-        <span class="k">return</span> <span class="s">"human_support"</span>
-    <span class="k">return</span> <span class="s">"end"</span>                           <span class="c"># si no, terminamos</span>
-
-workflow.<span class="f">add_conditional_edges</span>(
-    <span class="s">"analizar_sentimiento"</span>,               <span class="c"># desde qué nodo sale</span>
-    route_after_analysis,                 <span class="c"># la función que decide</span>
-    {<span class="s">"human_support"</span>: <span class="s">"nodo_humano"</span>, <span class="s">"end"</span>: END})  <span class="c"># respuesta -&gt; destino</span></pre>
-  <p class="note">Una arista condicional puede <b>devolver el flujo a un nodo anterior</b>: así nace un <b>ciclo</b>. Por ejemplo, un "Validador" que manda la respuesta de vuelta al "Escritor" para corregirla.</p>
+<div class="grid" style="grid-template-columns:1fr 1fr;align-items:start">
+    <div class="card">
+      <span class="tag">1 · La función devuelve una etiqueta</span>
+<pre>def route_after_analysis(state):
+    if state["sentiment"] == "negative":
+        return "escalar"
+    return "terminar"</pre>
+      <p class="small">La función <b>no es un nodo</b>. Solo responde: "¿qué camino corresponde?".</p>
+    </div>
+    <div class="card">
+      <span class="tag">2 · El diccionario conecta etiqueta y destino</span>
+<pre>{
+  "escalar": "nodo_humano",
+  "terminar": END
+}</pre>
+      <p class="small">A la izquierda: lo que devuelve la función. A la derecha: adónde debe ir el grafo.</p>
+    </div>
+  </div>
+<pre>workflow.add_conditional_edges(
+    "analizar_sentimiento",  <span class="c"># nodo desde el que se decide</span>
+    route_after_analysis,    <span class="c"># función de enrutamiento (no es nodo)</span>
+    {                         <span class="c"># etiqueta devuelta : destino real</span>
+        "escalar": "nodo_humano",
+        "terminar": END
+    }
+)</pre>
+  <p class="note"><b>Leé el diccionario como una traducción:</b> si la función devuelve <code>"escalar"</code>, LangGraph busca esa clave y continúa en <code>"nodo_humano"</code>. La etiqueta y el nombre del nodo pueden coincidir, pero no tienen por qué hacerlo. El nodo de destino sí debe estar registrado con <code>add_node()</code>.</p>
 </section>
 
 <!-- 9 · Compilar + metáfora -->
