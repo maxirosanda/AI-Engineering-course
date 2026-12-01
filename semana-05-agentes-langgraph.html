@@ -327,63 +327,116 @@ html,body{transition:background .3s,color .3s}
   <span class="tag" style="align-self:flex-start">Concepto 1</span>
   <h2>El Estado en acción: un caso que termina con un humano</h2>
   <div class="grid" style="grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);align-items:stretch">
-    <div class="card" style="padding:1vh .8vw"><span class="tag">Código completo y comentado · corre sin API keys</span>
-<pre><span class="c"># ---- 1. Imports ----</span>
+    <div class="card" style="padding:1vh .8vw"><span class="tag">Código completo, comentado para quien no programa · corre sin API keys</span>
+<pre><span class="c"># ============================================================</span>
+<span class="c"># QUÉ HACE ESTE PROGRAMA (en palabras simples)</span>
+<span class="c"># Recibe el mensaje de un cliente ("Mi router no prende"),</span>
+<span class="c"># decide si el caso es urgente y, si lo es, lo pasa a una persona.</span>
+<span class="c"># Las líneas que empiezan con # son notas para humanos:</span>
+<span class="c"># la computadora las ignora.</span>
+<span class="c"># ============================================================</span>
+
+<span class="c"># ---- 1. Traer herramientas ya hechas ----</span>
+<span class="c"># "import" = sacar una herramienta de la caja en vez de fabricarla.</span>
+<span class="c"># Herramientas para describir qué forma tienen nuestros datos:</span>
 <span class="k">from</span> typing <span class="k">import</span> Annotated, TypedDict, List
-<span class="k">from</span> langchain_core.messages <span class="k">import</span> BaseMessage, AIMessage  <span class="c"># AIMessage: un mensaje "del bot"</span>
+<span class="c"># BaseMessage = un mensaje cualquiera. AIMessage = un mensaje escrito por el bot:</span>
+<span class="k">from</span> langchain_core.messages <span class="k">import</span> BaseMessage, AIMessage
+<span class="c"># Herramientas para dibujar el recorrido. START = inicio, END = fin:</span>
 <span class="k">from</span> langgraph.graph <span class="k">import</span> StateGraph, START, END
-<span class="k">from</span> langgraph.graph.message <span class="k">import</span> add_messages       <span class="c"># el reducer de mensajes</span>
+<span class="c"># add_messages = la regla "los mensajes nuevos se agregan al final":</span>
+<span class="k">from</span> langgraph.graph.message <span class="k">import</span> add_messages
 
-<span class="c"># ---- 2. El estado: la memoria compartida ----</span>
+<span class="c"># ---- 2. El estado: la "ficha" del caso ----</span>
+<span class="c"># Es una ficha que viaja por todo el programa. Cada paso puede</span>
+<span class="c"># leerla y anotar algo nuevo. Esta ficha tiene 3 campos:</span>
 <span class="k">class</span> <span class="f">AgentState</span>(TypedDict):
-    messages: Annotated[List[BaseMessage], add_messages]  <span class="c"># CON reducer: lo nuevo se SUMA</span>
-    categoria: str       <span class="c"># SIN reducer: el valor nuevo REEMPLAZA al viejo</span>
-    is_escalated: bool   <span class="c"># ¿el caso ya pasó a un humano?</span>
+    <span class="c"># Campo 1: la conversación completa. Lleva la regla add_messages:</span>
+    <span class="c"># cada mensaje nuevo se AGREGA a la lista, no borra los anteriores.</span>
+    messages: Annotated[List[BaseMessage], add_messages]
+    <span class="c"># Campo 2: el tipo de caso ("urgente" o "normal"). Sin regla especial:</span>
+    <span class="c"># si se escribe un valor nuevo, REEMPLAZA al anterior.</span>
+    categoria: str
+    <span class="c"># Campo 3: ¿ya se lo pasamos a una persona? Verdadero (True) o falso (False).</span>
+    is_escalated: bool
 
-<span class="c"># ---- 3. Nodos: cada uno devuelve SOLO lo que cambia ----</span>
+<span class="c"># ---- 3. Los pasos (nodos): cada uno es una "estación de trabajo" ----</span>
+<span class="c"># Cada estación mira la ficha y devuelve SOLO lo que quiere cambiar.</span>
+<span class="c"># Lo que no menciona, queda como estaba.</span>
+
+<span class="c"># Paso A: clasificar el caso</span>
 <span class="k">def</span> <span class="f">clasificar</span>(state: AgentState):
-    texto = state[<span class="s">"messages"</span>][-<span class="w">1</span>].content               <span class="c"># LEER: el último mensaje del usuario</span>
-    categoria = <span class="s">"urgente"</span> <span class="k">if</span> <span class="s">"no prende"</span> <span class="k">in</span> texto <span class="k">else</span> <span class="s">"normal"</span>   <span class="c"># clasificación simulada</span>
+    <span class="c"># Miramos la ficha y tomamos el último mensaje ([-1] significa "el último"):</span>
+    texto = state[<span class="s">"messages"</span>][-<span class="w">1</span>].content
+    <span class="c"># Si el texto contiene "no prende" el caso es urgente; si no, es normal:</span>
+    categoria = <span class="s">"urgente"</span> <span class="k">if</span> <span class="s">"no prende"</span> <span class="k">in</span> texto <span class="k">else</span> <span class="s">"normal"</span>
+    <span class="c"># Devolvemos los cambios para la ficha:</span>
     <span class="k">return</span> {
-        <span class="s">"categoria"</span>: categoria,                              <span class="c"># REEMPLAZA "sin_clasificar"</span>
-        <span class="s">"messages"</span>: [AIMessage(content=<span class="s">f"Clasifiqué tu caso como: {categoria}"</span>)],  <span class="c"># se SUMA</span>
+        <span class="c"># Cambio 1: anotamos la categoría (reemplaza "sin_clasificar").</span>
+        <span class="s">"categoria"</span>: categoria,
+        <span class="c"># Cambio 2: el bot avisa lo que decidió (se agrega a la conversación).</span>
+        <span class="c"># Las llaves {categoria} se reemplazan por el valor de la variable.</span>
+        <span class="s">"messages"</span>: [AIMessage(content=<span class="s">f"Clasifiqué tu caso como: {categoria}"</span>)],
     }
 
-<span class="k">def</span> <span class="f">responder</span>(state: AgentState):                       <span class="c"># camino de los casos "normales"</span>
+<span class="c"># Paso B: responder (el camino de los casos normales)</span>
+<span class="k">def</span> <span class="f">responder</span>(state: AgentState):
+    <span class="c"># Solo agrega un mensaje del bot a la conversación:</span>
     <span class="k">return</span> {<span class="s">"messages"</span>: [AIMessage(content=<span class="s">"Probá reiniciar el equipo."</span>)]}
 
-<span class="k">def</span> <span class="f">escalar</span>(state: AgentState):                         <span class="c"># camino de los casos "urgentes"</span>
+<span class="c"># Paso C: escalar (el camino de los casos urgentes)</span>
+<span class="k">def</span> <span class="f">escalar</span>(state: AgentState):
     <span class="k">return</span> {
-        <span class="s">"is_escalated"</span>: <span class="k">True</span>,                              <span class="c"># REEMPLAZA False</span>
-        <span class="s">"messages"</span>: [AIMessage(content=<span class="s">"Te paso con una persona del equipo."</span>)],  <span class="c"># se SUMA</span>
+        <span class="c"># Cambio 1: marcamos que el caso pasó a una persona (reemplaza False).</span>
+        <span class="s">"is_escalated"</span>: <span class="k">True</span>,
+        <span class="c"># Cambio 2: el bot avisa que viene un humano (se agrega a la conversación).</span>
+        <span class="s">"messages"</span>: [AIMessage(content=<span class="s">"Te paso con una persona del equipo."</span>)],
     }
 
-<span class="c"># ---- 4. La decisión (arista condicional): mira el estado y elige el camino ----</span>
+<span class="c"># ---- 4. La decisión (el cruce de caminos) ----</span>
+<span class="c"># Mira la ficha y responde con el NOMBRE del próximo paso:</span>
 <span class="k">def</span> <span class="f">decidir</span>(state: AgentState):
+    <span class="c"># Si la categoría es "urgente" va a escalar; si no, a responder:</span>
     <span class="k">return</span> <span class="s">"escalar"</span> <span class="k">if</span> state[<span class="s">"categoria"</span>] == <span class="s">"urgente"</span> <span class="k">else</span> <span class="s">"responder"</span>
 
-<span class="c"># ---- 5. Armar y compilar el grafo ----</span>
+<span class="c"># ---- 5. Armar el recorrido (el "mapa") ----</span>
+<span class="c"># Creamos un mapa vacío que usa nuestra ficha:</span>
 g = StateGraph(AgentState)
+<span class="c"># Ponemos las 3 estaciones en el mapa, cada una con un nombre y su tarea:</span>
 g.<span class="f">add_node</span>(<span class="s">"clasificar"</span>, clasificar)
 g.<span class="f">add_node</span>(<span class="s">"responder"</span>, responder)
 g.<span class="f">add_node</span>(<span class="s">"escalar"</span>, escalar)
-g.<span class="f">add_edge</span>(START, <span class="s">"clasificar"</span>)                         <span class="c"># entrada: siempre clasificamos primero</span>
+<span class="c"># Flecha fija: al empezar, siempre vamos a "clasificar":</span>
+g.<span class="f">add_edge</span>(START, <span class="s">"clasificar"</span>)
+<span class="c"># Flecha con decisión: al salir de "clasificar" se consulta a decidir()</span>
+<span class="c"># y, según lo que conteste, se va a "escalar" o a "responder":</span>
 g.<span class="f">add_conditional_edges</span>(<span class="s">"clasificar"</span>, decidir,
                         {<span class="s">"escalar"</span>: <span class="s">"escalar"</span>, <span class="s">"responder"</span>: <span class="s">"responder"</span>})
+<span class="c"># Después de escalar o de responder, el programa termina:</span>
 g.<span class="f">add_edge</span>(<span class="s">"escalar"</span>, END)
 g.<span class="f">add_edge</span>(<span class="s">"responder"</span>, END)
+<span class="c"># compile() = dejar el mapa listo para usar:</span>
 app = g.<span class="f">compile</span>()
 
-<span class="c"># ---- 6. Correrlo con un estado inicial ----</span>
+<span class="c"># ---- 6. Probarlo ----</span>
+<span class="c"># Entregamos la ficha inicial: el mensaje del cliente y los otros</span>
+<span class="c"># dos campos "en blanco". invoke() = poner a andar el programa:</span>
 final = app.<span class="f">invoke</span>({
     <span class="s">"messages"</span>: [(<span class="s">"user"</span>, <span class="s">"Mi router no prende"</span>)],
     <span class="s">"categoria"</span>: <span class="s">"sin_clasificar"</span>,
     <span class="s">"is_escalated"</span>: <span class="k">False</span>,
 })
 
+<span class="c"># Recorremos la conversación final y mostramos cada mensaje en pantalla:</span>
 <span class="k">for</span> m <span class="k">in</span> final[<span class="s">"messages"</span>]:
-    <span class="f">print</span>(m.type, <span class="s">":"</span>, m.content)                      <span class="c"># human / ai / ai: ¡3 mensajes acumulados!</span>
-<span class="f">print</span>(final[<span class="s">"categoria"</span>], final[<span class="s">"is_escalated"</span>])     <span class="c"># urgente True</span></pre>
+    <span class="f">print</span>(m.type, <span class="s">":"</span>, m.content)
+<span class="f">print</span>(final[<span class="s">"categoria"</span>], final[<span class="s">"is_escalated"</span>])
+
+<span class="c"># Lo que aparece en pantalla al correrlo:</span>
+<span class="c"># human : Mi router no prende</span>
+<span class="c"># ai : Clasifiqué tu caso como: urgente</span>
+<span class="c"># ai : Te paso con una persona del equipo.</span>
+<span class="c"># urgente True</span></pre>
     </div>
   </div>
 </section>
