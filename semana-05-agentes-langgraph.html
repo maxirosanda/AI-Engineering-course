@@ -760,64 +760,184 @@ final = app.<span class="f">invoke</span>({
   <div class="grid" style="grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);align-items:stretch">
     <div class="card" style="padding:1vh .8vw"><span class="tag">Código completo · copiá, pegá y corré · sin API keys</span>
 <pre><span class="c"># =====================================================================</span>
-<span class="c"># EJEMPLO 1: grafo de soporte con ciclo de reintento y escalado</span>
+<span class="c"># EJEMPLO 1 (versión completa): mesa de soporte con clasificación,</span>
+<span class="c"># ciclo de reintento, escalado a un humano y memoria de la conversación</span>
 <span class="c"># =====================================================================</span>
 <span class="c"># Antes de correrlo (una sola vez), en la terminal:</span>
 <span class="c">#     pip install langgraph</span>
+<span class="c"># No necesita API keys: la búsqueda está simulada.</span>
 <span class="c"># =====================================================================</span>
-<span class="k">from</span> typing <span class="k">import</span> TypedDict
-<span class="k">from</span> langgraph.graph <span class="k">import</span> StateGraph, START, END
+<span class="k">import</span> asyncio
+<span class="k">from</span> typing <span class="k">import</span> Literal
 
+<span class="k">from</span> langchain_core.messages <span class="k">import</span> AIMessage, HumanMessage
+<span class="k">from</span> langgraph.graph <span class="k">import</span> END, START, MessagesState, StateGraph
+
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># 0. Configuración (NO va en el estado)</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># Error común (ppt 12): meter en el State cosas que no son datos del caso.</span>
+<span class="c"># Las constantes y las "conexiones" viven afuera; el estado guarda solo</span>
+<span class="c"># lo que se comparte entre pasos.</span>
+MAX_INTENTOS = <span class="w">3</span>  <span class="c"># freno del ciclo: sin esto, el reintento podría ser infinito</span>
+PALABRAS_URGENTES = (<span class="s">"no prende"</span>, <span class="s">"urgente"</span>, <span class="s">"caído"</span>)
+
+
+<span class="k">def</span> <span class="f">buscar_en_base</span>(consulta: str, intento: int) -&gt; bool:
+    <span class="s">"""Búsqueda simulada: encuentra la solución en el 2.º intento,
+    salvo que la consulta diga 'imposible' (nunca la encuentra)."""</span>
+    <span class="k">if</span> <span class="s">"imposible"</span> <span class="k">in</span> consulta.<span class="f">lower</span>():
+        <span class="k">return</span> <span class="k">False</span>
+    <span class="k">return</span> intento &gt;= <span class="w">2</span>
+
+
+<span class="c"># ---------------------------------------------------------------------</span>
 <span class="c"># 1. El Estado: la "memoria de trabajo" que viaja por el grafo</span>
-<span class="k">class</span> <span class="f">SupportState</span>(TypedDict):
-    query: str        <span class="c"># la consulta del usuario</span>
-    attempts: int     <span class="c"># cuántas veces buscamos</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># MessagesState ya trae el campo `messages` con el reducer add_messages</span>
+<span class="c"># (ppt 8): los mensajes nuevos se AGREGAN, no pisan la conversación.</span>
+<span class="c"># Es lo mismo que escribir:</span>
+<span class="c">#     messages: Annotated[List[BaseMessage], add_messages]</span>
+<span class="c"># Los demás campos NO tienen reducer: un valor nuevo REEMPLAZA al anterior.</span>
+<span class="k">class</span> <span class="f">SupportState</span>(MessagesState):
+    categoria: str    <span class="c"># "urgente" | "normal" | "sin_clasificar"</span>
+    attempts: int     <span class="c"># cuántas veces buscamos (para cortar el ciclo)</span>
     solved: bool      <span class="c"># ¿ya hay solución?</span>
     escalated: bool   <span class="c"># ¿pasó a un humano?</span>
 
-<span class="c"># 2. Nodo: busca en la base de conocimiento (simulado)</span>
-<span class="k">def</span> <span class="f">search_knowledge</span>(state: SupportState) -&gt; dict:
+
+<span class="k">def</span> <span class="f">ultima_consulta</span>(state: SupportState) -&gt; str:
+    <span class="s">"""Devuelve el texto del último mensaje escrito por el usuario."""</span>
+    <span class="k">for</span> mensaje <span class="k">in</span> reversed(state[<span class="s">"messages"</span>]):
+        <span class="k">if</span> isinstance(mensaje, HumanMessage):
+            <span class="k">return</span> str(mensaje.content)
+    <span class="k">return</span> <span class="s">""</span>
+
+
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># 2. Nodos (ppt 9): funciones chicas, de una sola responsabilidad.</span>
+<span class="c">#    Reciben el estado y devuelven SOLO lo que cambia.</span>
+<span class="c">#    Son `async def` porque en el ppt 9 vimos que pueden serlo (y la</span>
+<span class="c">#    Pre-entrega 5 pide asyncio).</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="k">async</span> <span class="k">def</span> <span class="f">clasificar</span>(state: SupportState) -&gt; dict:
+    <span class="s">"""Decide si el caso es urgente o normal."""</span>
+    texto = ultima_consulta(state).<span class="f">lower</span>()
+    categoria = <span class="s">"urgente"</span> <span class="k">if</span> any(p <span class="k">in</span> texto <span class="k">for</span> p <span class="k">in</span> PALABRAS_URGENTES) <span class="k">else</span> <span class="s">"normal"</span>
+    <span class="f">print</span>(<span class="s">f"[clasificar] categoría -&gt; {categoria}"</span>)
+    <span class="k">return</span> {<span class="s">"categoria"</span>: categoria}
+
+
+<span class="k">async</span> <span class="k">def</span> <span class="f">search_knowledge</span>(state: SupportState) -&gt; dict:
+    <span class="s">"""Busca en la base de conocimiento (simulado). Un intento por visita."""</span>
     intento = state[<span class="s">"attempts"</span>] + <span class="w">1</span>
-    <span class="c"># Simulamos que recién encuentra la solución en el 2.º intento</span>
-    encontrado = intento &gt;= <span class="w">2</span>
-    <span class="f">print</span>(f<span class="s">"[search] intento {intento} -&gt; {'resuelto' if encontrado else 'sin resultado'}"</span>)
-    <span class="c"># Devuelve SOLO los campos que cambian, no el estado completo</span>
+    encontrado = buscar_en_base(ultima_consulta(state), intento)
+    <span class="f">print</span>(<span class="s">f"[search] intento {intento} -&gt; {'resuelto' if encontrado else 'sin resultado'}"</span>)
     <span class="k">return</span> {<span class="s">"attempts"</span>: intento, <span class="s">"solved"</span>: encontrado}
 
-<span class="c"># 3. Nodo: escala el caso a un humano</span>
-<span class="k">def</span> <span class="f">human_support</span>(state: SupportState) -&gt; dict:
+
+<span class="k">async</span> <span class="k">def</span> <span class="f">responder</span>(state: SupportState) -&gt; dict:
+    <span class="s">"""Arma la respuesta final. Está separado de 'search' a propósito
+    (ppt 12): un nodo busca, otro responde."""</span>
+    texto = <span class="s">f"Listo, encontré la solución en {state['attempts']} intento(s)."</span>
+    <span class="k">return</span> {<span class="s">"messages"</span>: [AIMessage(content=texto)]}  <span class="c"># add_messages lo agrega al final</span>
+
+
+<span class="k">async</span> <span class="k">def</span> <span class="f">human_support</span>(state: SupportState) -&gt; dict:
+    <span class="s">"""Pasa el caso a una persona."""</span>
     <span class="f">print</span>(<span class="s">"[human] caso escalado a soporte humano"</span>)
-    <span class="k">return</span> {<span class="s">"escalated"</span>: <span class="k">True</span>}
+    <span class="k">return</span> {
+        <span class="s">"escalated"</span>: <span class="k">True</span>,
+        <span class="s">"messages"</span>: [AIMessage(content=<span class="s">"Tu caso pasó a un agente humano. Te contactará pronto."</span>)],
+    }
 
-<span class="c"># 4. Función de enrutamiento: mira el estado y decide el camino.</span>
-<span class="c">#    Devuelve una "etiqueta"; el grafo la traduce a un nodo destino.</span>
-<span class="k">def</span> <span class="f">route</span>(state: SupportState) -&gt; str:
+
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># 3. Funciones de enrutamiento (ppt 10): NO son nodos.</span>
+<span class="c">#    Miran el estado y devuelven una "etiqueta"; el diccionario de</span>
+<span class="c">#    add_conditional_edges traduce cada etiqueta a un nodo destino.</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="k">def</span> <span class="f">route_clasificacion</span>(state: SupportState) -&gt; Literal[<span class="s">"caso_urgente"</span>, <span class="s">"caso_normal"</span>]:
+    <span class="k">if</span> state[<span class="s">"categoria"</span>] == <span class="s">"urgente"</span>:
+        <span class="k">return</span> <span class="s">"caso_urgente"</span>   <span class="c"># va directo a una persona</span>
+    <span class="k">return</span> <span class="s">"caso_normal"</span>        <span class="c"># intenta resolverlo solo</span>
+
+
+<span class="k">def</span> <span class="f">route_busqueda</span>(state: SupportState) -&gt; Literal[<span class="s">"resuelto"</span>, <span class="s">"escalate"</span>, <span class="s">"retry"</span>]:
     <span class="k">if</span> state[<span class="s">"solved"</span>]:
-        <span class="k">return</span> <span class="s">"end"</span>
-    <span class="k">if</span> state[<span class="s">"attempts"</span>] &gt;= <span class="w">3</span>:    <span class="c"># freno: corta el ciclo para no quedar infinito</span>
+        <span class="k">return</span> <span class="s">"resuelto"</span>
+    <span class="k">if</span> state[<span class="s">"attempts"</span>] &gt;= MAX_INTENTOS:   <span class="c"># freno: corta el ciclo</span>
         <span class="k">return</span> <span class="s">"escalate"</span>
-    <span class="k">return</span> <span class="s">"retry"</span>                <span class="c"># vuelve a 'search' -&gt; esto crea el CICLO</span>
+    <span class="k">return</span> <span class="s">"retry"</span>                           <span class="c"># vuelve a 'search' -&gt; CICLO</span>
 
-<span class="c"># 5. Construcción del grafo</span>
-workflow = StateGraph(SupportState)          <span class="c"># un grafo que usa este estado</span>
-workflow.<span class="f">add_node</span>(<span class="s">"search"</span>, search_knowledge)  <span class="c"># nombre del nodo + su función</span>
+
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># 4. Construcción del grafo</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+workflow = StateGraph(SupportState)
+
+workflow.<span class="f">add_node</span>(<span class="s">"clasificar"</span>, clasificar)
+workflow.<span class="f">add_node</span>(<span class="s">"search"</span>, search_knowledge)
+workflow.<span class="f">add_node</span>(<span class="s">"responder"</span>, responder)
 workflow.<span class="f">add_node</span>(<span class="s">"human"</span>, human_support)
 
-workflow.<span class="f">add_edge</span>(START, <span class="s">"search"</span>)            <span class="c"># el grafo arranca en 'search'</span>
+workflow.<span class="f">add_edge</span>(START, <span class="s">"clasificar"</span>)  <span class="c"># arista directa: siempre empieza clasificando</span>
+
+<span class="c"># Arista condicional #1: ¿urgente o normal?</span>
 workflow.<span class="f">add_conditional_edges</span>(
-    <span class="s">"search"</span>,                                <span class="c"># al salir de 'search'...</span>
-    route,                                   <span class="c"># ...esta función decide...</span>
-    {<span class="s">"end"</span>: END, <span class="s">"escalate"</span>: <span class="s">"human"</span>, <span class="s">"retry"</span>: <span class="s">"search"</span>},  <span class="c"># ...etiqueta -&gt; destino</span>
+    <span class="s">"clasificar"</span>,
+    route_clasificacion,
+    {<span class="s">"caso_urgente"</span>: <span class="s">"human"</span>, <span class="s">"caso_normal"</span>: <span class="s">"search"</span>},
 )
-workflow.<span class="f">add_edge</span>(<span class="s">"human"</span>, END)               <span class="c"># después del humano, termina</span>
 
-app = workflow.<span class="f">compile</span>()                     <span class="c"># valida y deja el grafo listo</span>
-
-<span class="c"># 6. Ejecución: le pasamos el estado inicial</span>
-final = app.<span class="f">invoke</span>(
-    {<span class="s">"query"</span>: <span class="s">"No puedo iniciar sesión"</span>, <span class="s">"attempts"</span>: <span class="w">0</span>, <span class="s">"solved"</span>: <span class="k">False</span>, <span class="s">"escalated"</span>: <span class="k">False</span>}
+<span class="c"># Arista condicional #2: ¿resuelto, reintento o escalo? (acá está el CICLO)</span>
+workflow.<span class="f">add_conditional_edges</span>(
+    <span class="s">"search"</span>,
+    route_busqueda,
+    {<span class="s">"resuelto"</span>: <span class="s">"responder"</span>, <span class="s">"escalate"</span>: <span class="s">"human"</span>, <span class="s">"retry"</span>: <span class="s">"search"</span>},
 )
-<span class="f">print</span>(final)</pre>
+
+workflow.<span class="f">add_edge</span>(<span class="s">"responder"</span>, END)
+workflow.<span class="f">add_edge</span>(<span class="s">"human"</span>, END)
+
+<span class="c"># compile() valida: hay entrada (START), todos los caminos llegan a END,</span>
+<span class="c"># y no hay nodos sueltos (ppt 11).</span>
+app = workflow.<span class="f">compile</span>()
+
+<span class="c"># Opcional: ver el grafo dibujado como texto (se puede pegar en mermaid.live)</span>
+<span class="c"># print(app.get_graph().draw_mermaid())</span>
+
+
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># 5. Ejecución: probamos los 3 caminos posibles del grafo</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="k">async</span> <span class="k">def</span> <span class="f">main</span>() -&gt; <span class="k">None</span>:
+    casos = [
+        <span class="s">"No puedo iniciar sesión"</span>,           <span class="c"># normal -&gt; reintenta -&gt; resuelve</span>
+        <span class="s">"Mi router no prende"</span>,               <span class="c"># urgente -&gt; humano directo</span>
+        <span class="s">"Problema imposible de reproducir"</span>,  <span class="c"># normal -&gt; 3 intentos -&gt; humano</span>
+    ]
+    <span class="k">for</span> texto <span class="k">in</span> casos:
+        <span class="f">print</span>(<span class="s">f"\n=== Caso: {texto} ==="</span>)
+        estado_inicial = {
+            <span class="s">"messages"</span>: [HumanMessage(content=texto)],
+            <span class="s">"categoria"</span>: <span class="s">"sin_clasificar"</span>,
+            <span class="s">"attempts"</span>: <span class="w">0</span>,
+            <span class="s">"solved"</span>: <span class="k">False</span>,
+            <span class="s">"escalated"</span>: <span class="k">False</span>,
+        }
+        <span class="c"># recursion_limit: segundo freno de seguridad (techo de pasos del grafo)</span>
+        final = <span class="k">await</span> app.<span class="f">ainvoke</span>(estado_inicial, config={<span class="s">"recursion_limit"</span>: <span class="w">10</span>})
+        <span class="f">print</span>(
+            <span class="s">f"-&gt; categoria={final['categoria']} | attempts={final['attempts']} | "</span>
+            <span class="s">f"solved={final['solved']} | escalated={final['escalated']}"</span>
+        )
+        <span class="f">print</span>(<span class="s">f"-&gt; mensajes en el historial: {len(final['messages'])}"</span>)
+        <span class="f">print</span>(<span class="s">f"-&gt; respuesta: {final['messages'][-1].content}"</span>)
+
+
+<span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
+    asyncio.<span class="f">run</span>(main())</pre>
     </div>
   </div>
 </section>
