@@ -185,6 +185,57 @@ html,body{transition:background .3s,color .3s}
   .viz .calle.usada{stroke:var(--orange);stroke-width:3.5;opacity:1}
   .viz .lugar{fill:var(--card);stroke:var(--muted);stroke-width:2.5;transition:fill .25s,stroke .25s}
   .viz .lugar.actual{fill:var(--orange);stroke:var(--orange-d)}
+
+  /* ===== Slides 26-30 · diagramas y recursos visuales (clases propias: no tocan otras slides) ===== */
+  .viz.tall{max-height:52vh}
+  .viz .d-box{fill:var(--card);stroke:var(--node-line);stroke-width:2.5}
+  .viz .d-box.m{fill:var(--peach);stroke:var(--orange)}
+  .viz .d-box.o{fill:var(--orange);stroke:var(--orange)}
+  .viz .d-box.ok{fill:var(--okbg);stroke:var(--ok)}
+  .viz .d-box.bad{fill:var(--badbg);stroke:var(--bad)}
+  .viz .d-dash{stroke-dasharray:7 6}
+  .viz .d-ln{stroke:var(--muted);stroke-width:3;fill:none}
+  .viz .d-ln.o{stroke:var(--orange)} .viz .d-ln.ok{stroke:var(--ok)} .viz .d-ln.bad{stroke:var(--bad)}
+  .viz .mk-m{fill:var(--muted)} .viz .mk-o{fill:var(--orange)} .viz .mk-ok{fill:var(--ok)} .viz .mk-bad{fill:var(--bad)}
+  .viz .d-bd{fill:var(--orange);stroke:var(--card);stroke-width:2}
+  .viz .d-bd-t{fill:#fff;font-weight:800;font-size:15px;text-anchor:middle}
+  .viz text.t-w{fill:#fff} .viz text.t-m{fill:var(--muted)}
+  .viz text.t-b{font-weight:700} .viz text.t-n{font-size:19px;font-weight:800}
+  .viz text.t-s{font-size:14px} .viz text.mid{text-anchor:middle}
+  .viz text.t-bad2{fill:var(--bad);font-weight:700}
+
+  .stp{display:flex;gap:.7em;align-items:flex-start;font-size:clamp(.8rem,1.25vw,1.02rem);line-height:1.32;color:var(--body)}
+  .stp .n{flex:none;width:1.75em;height:1.75em;border-radius:50%;background:var(--orange);color:#fff;font-weight:800;
+    display:grid;place-items:center;font-size:.9em;margin-top:.1em}
+  .stp b{color:var(--ink)} .stp code{font-size:.82em;overflow-wrap:anywhere}
+  .stp small{display:block;color:var(--muted);font-size:.92em}
+  .stps{display:flex;flex-direction:column;gap:1vh}
+
+  .uses{display:flex;flex-direction:column;gap:1.1vh}
+  .use{display:flex;gap:.7em;align-items:flex-start;font-size:clamp(.82rem,1.3vw,1.05rem);line-height:1.3;color:var(--body)}
+  .use .ic{font-size:1.5em;line-height:1;flex:none}
+  .use b{display:block} .use small{color:var(--muted);font-size:.92em}
+  .drawers{display:flex;flex-direction:column;gap:.8vh;margin:.6vh 0 1vh}
+  .drawer{display:flex;align-items:center;gap:.8em;padding:.8vh .9em;border:2px solid var(--orange);background:var(--peach);
+    border-radius:12px;font-size:clamp(.8rem,1.25vw,1rem);color:var(--body)}
+  .drawer.alt{border-color:var(--node-line);background:var(--card)}
+
+  .chat{display:flex;flex-direction:column;gap:.9vh}
+  .msg{display:flex;align-items:flex-start;gap:.6em;font-size:clamp(.8rem,1.28vw,1.05rem);line-height:1.3;color:var(--body)}
+  .msg .av{flex:none;width:1.9em;height:1.9em;border-radius:50%;display:grid;place-items:center;background:var(--peach)}
+  .msg .bub{padding:.4em .8em;border-radius:14px;background:var(--peach)}
+  .msg.bot .bub{background:var(--card);border:1px solid var(--line)}
+  .msg.sys .bub{background:transparent;border:1.5px dashed var(--orange);color:var(--muted);font-size:.9em}
+  .msg.sys code{font-size:.9em}
+  .chat .sep{font-size:clamp(.72rem,1.05vw,.88rem);font-weight:700;color:var(--orange-d);text-align:center;margin:.3vh 0;
+    display:flex;align-items:center;gap:.6em}
+  .chat .sep::before,.chat .sep::after{content:"";flex:1;height:2px;background:var(--line)}
+  .mem{display:flex;gap:.25em;flex-wrap:wrap}
+  .mem i{width:1.15em;height:1.15em;border-radius:4px;background:var(--peach);border:2px solid var(--orange)}
+  .mem i.new{background:var(--orange)}
+  .mem i.no{background:transparent;border:2px dashed var(--muted)}
+  .memrow{display:flex;flex-direction:column;gap:.5vh;font-size:clamp(.8rem,1.2vw,1rem);color:var(--body);margin-top:.8vh}
+  .memrow code{align-self:flex-start}
   .cap{font-size:clamp(.72rem,1.05vw,.88rem)!important;color:var(--muted);text-align:center;margin-top:.4vh}
   .c-ok{color:var(--ok);font-weight:700} .c-bad{color:var(--bad);font-weight:700}
   /* Tablas cuya primera columna es texto común (no código) */
@@ -1265,67 +1316,109 @@ db = MockVectorDB()
 <!-- 24 · Checkpoints -->
 <section class="slide">
   <span class="tag" style="align-self:flex-start">Concepto 4</span>
-  <h2>Checkpoints: la "caja negra" del agente</h2>
-  <p>Un agente puede fallar <b>a mitad de una ejecución de 10 pasos</b> (un error de red, un timeout). Sin persistencia, se pierde todo el razonamiento, los resultados parciales y la plata gastada en tokens.</p>
+  <h2>Checkpoints: el "guardado automático" del agente</h2>
+  <p>Un agente puede fallar <b>a mitad de camino</b> (error de red, timeout). El <b>checkpointer</b> saca una "foto" del estado <b>después de cada nodo</b>, como el guardado automático de un videojuego.</p>
+  <svg class="viz" viewBox="0 0 1000 250" role="img" aria-label="Comparación: sin checkpointer, una falla en el paso 4 obliga a empezar de cero; con checkpointer se retoma desde la foto del paso 3"><defs><marker id="k26-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="mk-m" d="M0 0 10 5 0 10z"/></marker><marker id="k26-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="mk-o" d="M0 0 10 5 0 10z"/></marker><marker id="k26-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="mk-ok" d="M0 0 10 5 0 10z"/></marker><marker id="k26-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="mk-bad" d="M0 0 10 5 0 10z"/></marker></defs><text class="t-b" x="10" y="52">Sin</text><text class="t-b" x="10" y="72">checkpointer</text><rect class="d-box" x="170" y="30" width="130" height="54" rx="14"/><text class="t-b mid" x="235" y="63">paso 1</text><path class="d-ln" d="M300 57 L336 57" marker-end="url(#k26-m)"/><rect class="d-box" x="340" y="30" width="130" height="54" rx="14"/><text class="t-b mid" x="405" y="63">paso 2</text><path class="d-ln" d="M470 57 L506 57" marker-end="url(#k26-m)"/><rect class="d-box" x="510" y="30" width="130" height="54" rx="14"/><text class="t-b mid" x="575" y="63">paso 3</text><path class="d-ln" d="M640 57 L676 57" marker-end="url(#k26-m)"/><rect class="d-box bad" x="680" y="30" width="130" height="54" rx="14"/><text class="t-b mid" x="745" y="63">paso 4</text><text x="716" y="22" style="font-size:20px">💥</text><text class="t-bad2" x="838" y="52">Falla y se pierde</text><text class="t-bad2" x="838" y="72">todo: empezar de cero</text><path d="M10 112 L990 112" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 6" fill="none"/><text class="t-b" x="10" y="172">Con</text><text class="t-b" x="10" y="192">checkpointer</text><rect class="d-box m" x="170" y="150" width="130" height="54" rx="14"/><text class="t-b mid" x="235" y="183">paso 1</text><path class="d-ln" d="M300 177 L336 177" marker-end="url(#k26-m)"/><rect class="d-box ok" x="185" y="212" width="100" height="28" rx="14"/><text class="t-s mid" x="235" y="231">📸 foto 1</text><path class="d-ln ok" d="M235 204 L235 211" /><rect class="d-box m" x="340" y="150" width="130" height="54" rx="14"/><text class="t-b mid" x="405" y="183">paso 2</text><path class="d-ln" d="M470 177 L506 177" marker-end="url(#k26-m)"/><rect class="d-box ok" x="355" y="212" width="100" height="28" rx="14"/><text class="t-s mid" x="405" y="231">📸 foto 2</text><path class="d-ln ok" d="M405 204 L405 211" /><rect class="d-box m" x="510" y="150" width="130" height="54" rx="14"/><text class="t-b mid" x="575" y="183">paso 3</text><path class="d-ln" d="M640 177 L676 177" marker-end="url(#k26-m)"/><rect class="d-box ok" x="525" y="212" width="100" height="28" rx="14"/><text class="t-s mid" x="575" y="231">📸 foto 3</text><path class="d-ln ok" d="M575 204 L575 211" /><rect class="d-box bad" x="680" y="150" width="130" height="54" rx="14"/><text class="t-b mid" x="745" y="183">paso 4</text><text x="716" y="142" style="font-size:20px">💥</text><path class="d-ln ok d-dash" d="M745 204 C745 236, 700 232, 646 227" marker-end="url(#k26-ok)"/><text class="t-ok" x="838" y="172">Se retoma desde</text><text class="t-ok" x="838" y="192">la foto 3 ✓</text></svg>
   <div class="grid">
     <div class="card">
-      <h3>📸 Checkpointer</h3>
-      <p class="small">Guarda una <b>"foto" del estado</b> después de cada nodo, como el <b>guardado automático</b> de un videojuego.</p>
+      <h3>🧵 thread_id: un cajón por conversación</h3>
+      <div class="drawers">
+        <div class="drawer"><code>"sesion-1"</code><span>Madrid → Londres · su propio historial</span></div>
+        <div class="drawer alt"><code>"sesion-2"</code><span>otra conversación · otro historial</span></div>
+      </div>
+      <p class="small">Mismo <code>thread_id</code> = se carga la última foto guardada y se sigue desde ahí.</p>
     </div>
     <div class="card">
-      <h3>🧵 thread_id</h3>
-      <p class="small">El identificador de la <b>conversación</b>. Mismo <code>thread_id</code> = se carga el último estado guardado y se sigue desde ahí.</p>
+      <h3>🎮 Qué te permite</h3>
+      <div class="uses">
+        <div class="use"><span class="ic">▶️</span><div><b>Reanudar</b><small>Si el proceso se corta, se retoma con el mismo thread_id.</small></div></div>
+        <div class="use"><span class="ic">⏪</span><div><b>Time travel</b><small>"Volver atrás" a una foto anterior para depurar.</small></div></div>
+        <div class="use"><span class="ic">✋</span><div><b>Human-in-the-loop</b><small>Pausar y pedir aprobación humana antes de un nodo crítico.</small></div></div>
+      </div>
     </div>
   </div>
-<pre>memory = MemorySaver()                          <span class="c"># guarda en memoria (para probar)</span>
-app = workflow.<span class="f">compile</span>(checkpointer=memory)
-
-config = {<span class="s">"configurable"</span>: {<span class="s">"thread_id"</span>: <span class="s">"sesion-1"</span>}}
-<span class="k">await</span> app.<span class="f">ainvoke</span>({<span class="s">"messages"</span>: [...]}, config)    <span class="c"># mismo config = misma conversación</span></pre>
-  <table class="plain">
-    <tr><th>Qué permite</th><th>Para qué</th></tr>
-    <tr><td>Reanudar</td><td>Si el proceso se corta, se retoma con el mismo <code>thread_id</code>.</td></tr>
-    <tr><td>Time travel</td><td>"Volver atrás" a un estado anterior para depurar.</td></tr>
-    <tr><td>Human-in-the-loop</td><td>Pausar y pedir <b>aprobación humana</b> antes de un nodo crítico.</td></tr>
-  </table>
 </section>
 
-<!-- 25 · Ejercicio 2: consigna -->
 <section class="slide">
   <h2>Ejercicio 2: qué tenés que hacer</h2>
-  <p><b>Objetivo:</b> un agente del clima que <b>razone</b>, <b>use una herramienta</b> y <b>recuerde la conversación</b> entre llamadas gracias a un checkpointer.</p>
-  <table class="plain">
-    <tr><th>Paso</th><th>Qué hacer</th></tr>
-    <tr><td>1</td><td><code>tool_node = ToolNode(tools)</code>.</td></tr>
-    <tr><td>2</td><td><code>model = ChatOpenAI(model="gpt-4o-mini", temperature=0).bind_tools(tools)</code>.</td></tr>
-    <tr><td>3</td><td>En <code>call_model</code>: <code>response = await model.ainvoke(state["messages"])</code> y <code>return {"messages": [response]}</code>.</td></tr>
-    <tr><td>4</td><td>Agregar los nodos <code>"agent"</code> (<code>call_model</code>) y <code>"tools"</code> (<code>tool_node</code>), y las aristas <code>START → agent</code>, <code>agent → tools_condition</code> (con <code>add_conditional_edges</code>) y <code>tools → agent</code>.</td></tr>
-    <tr><td>5</td><td><code>memory = MemorySaver()</code> y <code>app = workflow.compile(checkpointer=memory)</code>.</td></tr>
-    <tr><td>6</td><td>En <code>main()</code>, ejecutar dos veces <code>await app.ainvoke(...)</code> con el <b>mismo</b> <code>thread_config</code>: primero <code>"¿Qué tiempo hace en Madrid?"</code> y después <code>"¿Y en Londres?"</code>. Imprimir el último mensaje de cada respuesta.</td></tr>
-  </table>
-  <p class="note"><b>Qué necesitás:</b> la variable de entorno <code>OPENAI_API_KEY</code> (este ejercicio sí llama al modelo) y <code>pip install langgraph langchain-openai</code>. El estado tiene que usar <code>Annotated[list[BaseMessage], add_messages]</code>.</p>
+  <p><b>Objetivo:</b> un agente del clima que <b>razone</b>, <b>use una herramienta</b> y <b>recuerde la conversación</b>. Los números del dibujo coinciden con los pasos.</p>
+  <div class="grid" style="grid-template-columns:1fr 1.1fr;align-items:stretch">
+    <div class="card" style="padding:1vh .8vw"><svg class="viz tall" viewBox="0 0 600 430" role="img" aria-label="Diagrama del agente: START, agent, tools y END, con el ciclo agent a tools y vuelta, y la memoria guardando una foto tras cada nodo"><defs><marker id="k27-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="mk-m" d="M0 0 10 5 0 10z"/></marker><marker id="k27-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="mk-o" d="M0 0 10 5 0 10z"/></marker><marker id="k27-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="mk-ok" d="M0 0 10 5 0 10z"/></marker><marker id="k27-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="mk-bad" d="M0 0 10 5 0 10z"/></marker></defs><rect class="d-box" x="20" y="128" width="90" height="44" rx="22"/><text class="t-b mid" x="65" y="156">START</text><rect class="d-box m" x="190" y="110" width="150" height="80" rx="16"/><text class="t-n mid" x="265" y="146">agent</text><text class="t-s t-m mid" x="265" y="170">LLM + call_model</text><rect class="d-box" x="440" y="110" width="150" height="80" rx="16"/><text class="t-n mid" x="515" y="146">tools</text><text class="t-s t-m mid" x="515" y="170">ToolNode</text><rect class="d-box" x="215" y="300" width="100" height="44" rx="22"/><text class="t-b mid" x="265" y="328">END</text><path class="d-ln" d="M110 150 L186 150" marker-end="url(#k27-m)"/><path class="d-ln o" d="M340 135 C375 98, 405 98, 440 135" marker-end="url(#k27-o)"/><path class="d-ln" d="M440 165 C405 202, 375 202, 340 165" marker-end="url(#k27-m)"/><path class="d-ln ok" d="M265 190 L265 296" marker-end="url(#k27-ok)"/><text class="t-s t-m mid" x="390" y="70">tools_condition:</text><text class="t-s t-m mid" x="390" y="87">¿pidió herramienta? sí</text><text class="t-s t-m mid" x="415" y="228">vuelve al agente a observar</text><text class="t-s t-ok" x="286" y="268">no → respuesta final</text><rect class="d-box ok d-dash" x="10" y="372" width="580" height="46" rx="12"/><text x="58" y="401">💾 MemorySaver: guarda una foto del estado tras cada nodo</text><circle class="d-bd" cx="22" cy="32" r="13"/><text class="d-bd-t" x="22" y="37">6</text><text x="44" y="37">Las 2 preguntas entran por START con el mismo thread_id</text><path class="d-ln o d-dash" d="M65 54 L65 124" marker-end="url(#k27-o)"/><circle class="d-bd" cx="458" cy="110" r="13"/><text class="d-bd-t" x="458" y="115">1</text><circle class="d-bd" cx="208" cy="110" r="13"/><text class="d-bd-t" x="208" y="115">2</text><circle class="d-bd" cx="238" cy="110" r="13"/><text class="d-bd-t" x="238" y="115">3</text><circle class="d-bd" cx="149" cy="128" r="13"/><text class="d-bd-t" x="149" y="133">4</text><circle class="d-bd" cx="390" cy="107" r="13"/><text class="d-bd-t" x="390" y="112">4</text><circle class="d-bd" cx="390" cy="193" r="13"/><text class="d-bd-t" x="390" y="198">4</text><circle class="d-bd" cx="265" cy="236" r="13"/><text class="d-bd-t" x="265" y="241">4</text><circle class="d-bd" cx="34" cy="395" r="13"/><text class="d-bd-t" x="34" y="400">5</text></svg></div>
+    <div class="card">
+      <div class="stps">
+        <div class="stp"><span class="n">1</span><div><b>Nodo de herramientas</b><small><code>tool_node = ToolNode(tools)</code></small></div></div>
+        <div class="stp"><span class="n">2</span><div><b>El modelo, con las herramientas "presentadas"</b><small><code>ChatOpenAI(model="gpt-4o-mini", temperature=0).bind_tools(tools)</code></small></div></div>
+        <div class="stp"><span class="n">3</span><div><b>La función <code>call_model</code></b><small>manda el historial al modelo y devuelve su respuesta: <code>{"messages": [response]}</code></small></div></div>
+        <div class="stp"><span class="n">4</span><div><b>Armar el grafo</b><small>nodos <code>"agent"</code> y <code>"tools"</code>; aristas <code>START → agent</code>, <code>agent → tools_condition</code> (con <code>add_conditional_edges</code>) y <code>tools → agent</code></small></div></div>
+        <div class="stp"><span class="n">5</span><div><b>Agregar memoria</b><small><code>MemorySaver()</code> y <code>workflow.compile(checkpointer=memory)</code></small></div></div>
+        <div class="stp"><span class="n">6</span><div><b>Probar con dos preguntas</b><small>dos <code>await app.ainvoke(...)</code> con el <b>mismo</b> <code>thread_config</code>: "¿Qué tiempo hace en Madrid?" y "¿Y en Londres?". Imprimí el último mensaje.</small></div></div>
+      </div>
+    </div>
+  </div>
+  <p class="note"><b>Qué necesitás:</b> la variable <code>OPENAI_API_KEY</code>, <code>pip install langgraph langchain-openai</code> y un estado con <code>Annotated[list[BaseMessage], add_messages]</code>.</p>
 </section>
 
-<!-- 26 · Ejercicio 2: salida -->
 <section class="slide">
   <h2>Ejercicio 2: qué deberías ver</h2>
+  <div class="grid" style="align-items:stretch">
+    <div class="card">
+      <span class="tag">Lo que pasa por dentro · <code style="background:transparent;padding:0">thread_id = "sesion-1"</code></span>
+      <div class="chat">
+        <div class="sep">PASO 1</div>
+        <div class="msg user"><span class="av">👤</span><div class="bub">¿Qué tiempo hace en Madrid?</div></div>
+        <div class="msg sys"><span class="av">🔧</span><div class="bub">el agente pide <code>get_weather("Madrid")</code> → la herramienta devuelve "Soleado, 22°C"</div></div>
+        <div class="msg bot"><span class="av">🤖</span><div class="bub">En Madrid está soleado, con 22°C.</div></div>
+        <div class="sep">PASO 2 · mismo thread_id: el historial se carga solo</div>
+        <div class="msg user"><span class="av">👤</span><div class="bub">¿Y en Londres?</div></div>
+        <div class="msg sys"><span class="av">🧠</span><div class="bub">entiende "¿Y en…?" porque <b>recuerda el paso 1</b> → vuelve a pedir <code>get_weather("Londres")</code></div></div>
+        <div class="msg bot"><span class="av">🤖</span><div class="bub">En Londres también está soleado, con 22°C.</div></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1.5vh">
+      <div class="card">
+        <span class="tag">Lo que ves en la terminal</span>
 <pre>--- Paso 1 ---
 En Madrid está soleado, con 22°C.
 
 --- Paso 2 ---
 En Londres también está soleado, con 22°C.</pre>
-  <p class="small" style="color:var(--muted)">El texto exacto cambia en cada corrida: lo escribe el modelo. La herramienta simulada siempre devuelve "Soleado, 22°C".</p>
-  <ul class="small">
-    <li><b>Paso 1:</b> el agente llama a <code>get_weather</code> y responde con el clima de Madrid.</li>
-    <li><b>Paso 2:</b> entiende que "¿Y en Londres?" pregunta por el clima <b>porque recuerda el paso 1</b>, y vuelve a usar la herramienta.</li>
-    <li>El grafo termina solo cuando el LLM decide que <b>no hay más herramientas que llamar</b>.</li>
-  </ul>
-  <p class="note"><b>Comprobá la memoria:</b> cambiá el <code>thread_id</code> en el paso 2. El agente ya no sabe de qué le estás hablando: es otra conversación, sin historial.</p>
+        <p class="small" style="color:var(--muted)">El texto exacto cambia en cada corrida: lo escribe el modelo. La herramienta simulada siempre devuelve "Soleado, 22°C".</p>
+      </div>
+      <div class="card">
+        <span class="tag">Comprobá la memoria</span>
+        <div class="memrow"><code>"sesion-1"</code>
+          <div class="mem"><i></i><i></i><i></i><i></i><i class="new"></i><i class="new"></i><i class="new"></i><i class="new"></i></div>
+          <span class="small">el paso 1 guarda ~4 mensajes y el paso 2 suma otros ~4: el agente sabe de qué hablan.</span></div>
+        <div class="memrow"><code>"sesion-2"</code>
+          <div class="mem"><i class="no"></i></div>
+          <span class="small">cambiá el <code>thread_id</code> en el paso 2: historial vacío, el agente no sabe de qué le hablás.</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">El grafo termina solo cuando el LLM decide que <b>no hay más herramientas que llamar</b>.</p>
 </section>
 
-<!-- 27 · Ejercicio 2: solución -->
+<section class="slide">
+  <span class="tag" style="align-self:flex-start">Antes de leer el código</span>
+  <h2>Ejercicio 2: el código en 6 bloques</h2>
+  <p>El programa tiene 6 bloques numerados. Cada uno es una <b>pieza del dibujo</b>:</p>
+  <div class="grid" style="grid-template-columns:1.05fr 1fr;align-items:stretch">
+    <div class="card"><div class="stps">
+      <div class="stp"><span class="n">1</span><div><b>Estado</b> <code>AgentState</code><small>la libreta compartida: cada nodo anota, nadie borra</small></div></div>
+      <div class="stp"><span class="n">2</span><div><b>Herramienta</b> <code>get_weather + ToolNode</code><small>lo que el modelo puede pedir, y el nodo que lo ejecuta</small></div></div>
+      <div class="stp"><span class="n">3</span><div><b>Modelo</b> <code>ChatOpenAI(...).bind_tools</code><small>el cerebro, que ahora sabe que tiene herramientas</small></div></div>
+      <div class="stp"><span class="n">4</span><div><b>Nodo agent</b> <code>call_model</code><small>le pasa la libreta entera al cerebro y anota su respuesta</small></div></div>
+      <div class="stp"><span class="n">5</span><div><b>Grafo</b> <code>add_node / add_edge</code><small>dibuja el mapa: nodos, flechas y el ciclo</small></div></div>
+      <div class="stp"><span class="n">6</span><div><b>Memoria</b> <code>MemorySaver + thread_id</code><small>saca las fotos y etiqueta cada conversación</small></div></div>
+      <div class="stp"><span class="n" style="background:var(--node-line)">▶</span><div><b>main()</b> <code>ainvoke ×2</code><small>usa el agente: 2 preguntas, 1 sola conversación</small></div></div>
+    </div></div>
+    <div class="card" style="padding:1vh .8vw"><svg class="viz tall" viewBox="0 0 600 430" role="img" aria-label="Diagrama del agente: START, agent, tools y END, con el ciclo agent a tools y vuelta, y la memoria guardando una foto tras cada nodo"><defs><marker id="k29-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="mk-m" d="M0 0 10 5 0 10z"/></marker><marker id="k29-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="mk-o" d="M0 0 10 5 0 10z"/></marker><marker id="k29-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="mk-ok" d="M0 0 10 5 0 10z"/></marker><marker id="k29-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="mk-bad" d="M0 0 10 5 0 10z"/></marker></defs><rect class="d-box" x="20" y="128" width="90" height="44" rx="22"/><text class="t-b mid" x="65" y="156">START</text><rect class="d-box m" x="190" y="110" width="150" height="80" rx="16"/><text class="t-n mid" x="265" y="146">agent</text><text class="t-s t-m mid" x="265" y="170">LLM + call_model</text><rect class="d-box" x="440" y="110" width="150" height="80" rx="16"/><text class="t-n mid" x="515" y="146">tools</text><text class="t-s t-m mid" x="515" y="170">ToolNode</text><rect class="d-box" x="215" y="300" width="100" height="44" rx="22"/><text class="t-b mid" x="265" y="328">END</text><path class="d-ln" d="M110 150 L186 150" marker-end="url(#k29-m)"/><path class="d-ln o" d="M340 135 C375 98, 405 98, 440 135" marker-end="url(#k29-o)"/><path class="d-ln" d="M440 165 C405 202, 375 202, 340 165" marker-end="url(#k29-m)"/><path class="d-ln ok" d="M265 190 L265 296" marker-end="url(#k29-ok)"/><text class="t-s t-m mid" x="390" y="70">tools_condition:</text><text class="t-s t-m mid" x="390" y="87">¿pidió herramienta? sí</text><text class="t-s t-m mid" x="415" y="228">vuelve al agente a observar</text><text class="t-s t-ok" x="286" y="268">no → respuesta final</text><rect class="d-box ok d-dash" x="10" y="372" width="580" height="46" rx="12"/><text x="58" y="401">💾 MemorySaver: guarda una foto del estado tras cada nodo</text><rect class="d-box o" x="10" y="12" width="110" height="40" rx="20"/><text class="t-w t-b mid" x="65" y="38">▶ main()</text><path class="d-ln o d-dash" d="M65 54 L65 124" marker-end="url(#k29-o)"/><rect class="d-box m" x="170" y="12" width="420" height="46" rx="12"/><text x="222" y="41">Estado = la libreta con todos los mensajes</text><path class="d-ln d-dash" d="M265 58 L265 108"/><path class="d-ln d-dash" d="M515 58 L515 108"/><text class="t-s t-m" x="253" y="92" style="text-anchor:end">lee y anota</text><text class="t-s t-m" x="527" y="92">lee y anota</text><circle class="d-bd" cx="194" cy="35" r="13"/><text class="d-bd-t" x="194" y="40">1</text><circle class="d-bd" cx="458" cy="110" r="13"/><text class="d-bd-t" x="458" y="115">2</text><circle class="d-bd" cx="208" cy="110" r="13"/><text class="d-bd-t" x="208" y="115">3</text><circle class="d-bd" cx="238" cy="110" r="13"/><text class="d-bd-t" x="238" y="115">4</text><circle class="d-bd" cx="149" cy="128" r="13"/><text class="d-bd-t" x="149" y="133">5</text><circle class="d-bd" cx="390" cy="107" r="13"/><text class="d-bd-t" x="390" y="112">5</text><circle class="d-bd" cx="390" cy="193" r="13"/><text class="d-bd-t" x="390" y="198">5</text><circle class="d-bd" cx="265" cy="236" r="13"/><text class="d-bd-t" x="265" y="241">5</text><circle class="d-bd" cx="34" cy="395" r="13"/><text class="d-bd-t" x="34" y="400">6</text></svg></div>
+  </div>
+</section>
+
 <section class="slide scroll">
   <h2>Ejercicio 2: solución completa y comentada</h2>
+  <p class="small" style="color:var(--muted)">Seguila con el mapa del slide anterior: cada bloque <b># 1 … # 6</b> del código es una pieza del dibujo.</p>
   <div class="grid" style="grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);align-items:stretch">
     <div class="card" style="padding:1vh .8vw"><span class="tag">Código completo · necesita OPENAI_API_KEY</span>
 <pre><span class="c"># =====================================================================</span>
@@ -1535,12 +1628,12 @@ Respuesta: "El cliente 102 tuvo 3 pedidos por un total de $14.500."</pre>
   const sections = [
     {name:'Por qué grafos',  from:2,  to:5},
     {name:'Estado y nodos',  from:6,  to:11},
-    {name:'Ejemplos',        from:12,  to:16},
-    {name:'Tool calling',    from:17,  to:20},
-    {name:'Ejercicio 1',     from:21,  to:23},
-    {name:'ReAct y memoria', from:24,  to:25},
-    {name:'Ejercicio 2',     from:26,  to:29},
-    {name:'Pre-entrega 5',   from:30,  to:32}
+    {name:'Ejemplos',        from:12,  to:17},
+    {name:'Tool calling',    from:18,  to:21},
+    {name:'Ejercicio 1',     from:22,  to:24},
+    {name:'ReAct y memoria', from:25,  to:26},
+    {name:'Ejercicio 2',     from:27,  to:30},
+    {name:'Pre-entrega 5',   from:32,  to:34}
   ];
   let i = 0;
   const bar = document.getElementById('bar'), count = document.getElementById('count');
