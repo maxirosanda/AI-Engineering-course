@@ -256,11 +256,6 @@ html,body{transition:background .3s,color .3s}
   @media(max-width:900px){#walk-graph{max-height:30vh}.walk-hint{width:100%;margin-left:0}.walk-head{grid-template-columns:1fr auto}.walk-step{grid-column:1/-1}}
   @media(prefers-reduced-motion:reduce){.walkthrough *{transition:none!important;animation:none!important}}
 
-
-  /* Ejemplo 1: código dividido en dos pantallas para evitar recortes. */
-  .slide.scroll .code-card{flex:1;min-height:0;display:flex;flex-direction:column;gap:.8vh;padding:1.2vh 1.2vw}
-  .slide.scroll .code-example{flex:1;min-height:0;max-height:100%;overflow:auto;white-space:pre;
-    font-size:clamp(.70rem,.88vw,.88rem);line-height:1.34;padding:1.4vh 1.3vw;margin:0}
 </style>
 <script>try{var q=new URLSearchParams(location.search).get('tema');var t=(q==='dark'||q==='light')?q:localStorage.getItem('curso-theme');if(q==='dark'||q==='light')localStorage.setItem('curso-theme',q);if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
@@ -733,82 +728,76 @@ final = app.<span class="f">invoke</span>({
 </table>
 <p class="note">Cuando dibujes un grafo: <b>nodos = cajas</b>, <code>add_conditional_edges</code> = <b>la bifurcación</b>, y <code>"retry"</code> = <b>la flecha que vuelve hacia atrás</b>.</p>
 </section>
-<!-- 12 · Ejemplo 1: código (1/2) -->
+<!-- 12 · Ejemplo 1: código -->
 <section class="slide scroll">
-<h2>Ejemplo 1: código (1/2) — estado y nodos</h2>
-<p class="small">Primero definimos qué datos circulan por el grafo y qué hace cada nodo. La búsqueda está simulada para ejecutar el ejemplo sin API keys.</p>
-<div class="card code-card">
-<span class="tag">Código · parte 1 de 2</span>
-<pre class="code-example"># Instalación (una sola vez): pip install langgraph
+<h2>Ejemplo 1: código completo y comentado</h2>
+<div class="grid" style="grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);align-items:stretch">
+<div class="card" style="padding:1vh .8vw"><span class="tag">Código completo · copiá, pegá y corré · sin API keys</span>
+<pre># =====================================================================
+# EJEMPLO 1: soporte con reintentos y escalado a una persona
+# =====================================================================
+# Instalación (una sola vez): pip install langgraph
 
 from typing import TypedDict
 from langgraph.graph import StateGraph, START, END
 
-# Parámetros para probar distintos recorridos.
+# Configuración del ejemplo: modificá estos valores para probar otros caminos.
 MAX_ATTEMPTS = 3
-SOLVE_ON_ATTEMPT = 2  # cambiar a 99 para forzar el escalado
+SOLVE_ON_ATTEMPT = 2  # la búsqueda simulada encuentra la solución en el intento 2
 
-# 1. Estado compartido por todos los nodos.
+# 1. Estado: datos compartidos por todos los nodos del grafo.
 class SupportState(TypedDict):
-    query: str       # consulta del usuario
-    attempts: int    # búsquedas realizadas
-    solved: bool     # ¿se encontró una solución?
-    escalated: bool  # ¿intervino soporte humano?
+    query: str       # consulta que hizo el usuario
+    attempts: int    # cantidad de búsquedas realizadas
+    solved: bool     # indica si se encontró una solución
+    escalated: bool  # indica si intervino soporte humano
 
-# 2. Nodo de búsqueda (simula una base de conocimiento).
-def search_knowledge(state: SupportState) -> dict:
+# 2. Nodo de búsqueda: simula consultar una base de conocimiento.
+def search_knowledge(state: SupportState) -&gt; dict:
     attempt = state["attempts"] + 1
-    solved = attempt >= SOLVE_ON_ATTEMPT
+    solved = attempt &gt;= SOLVE_ON_ATTEMPT
 
-    result = "solución encontrada" if solved else "sin resultados"
-    print(f"[search] intento {attempt}: {result}")
+    print(
+        f"[search] '{state['query']}' | intento {attempt} | "
+        f"{'solución encontrada' if solved else 'sin resultados'}"
+    )
 
-    # Devolvemos solo los campos que cambiaron.
+    # Un nodo devuelve una ACTUALIZACIÓN: solo los campos que cambiaron.
     return {"attempts": attempt, "solved": solved}
 
-# 3. Nodo que deriva el caso a una persona.
-def human_support(state: SupportState) -> dict:
-    print("[human] caso derivado a soporte humano")
+# 3. Nodo de escalado: deriva el caso a una persona.
+def human_support(state: SupportState) -&gt; dict:
+    print("[human] el caso se deriva a soporte humano")
     return {"escalated": True}
 
-# 4. Función de enrutamiento: elige el próximo paso.
-def route(state: SupportState) -> str:
+# 4. Enrutamiento: decide qué camino tomar según el estado actualizado.
+def route(state: SupportState) -&gt; str:
     if state["solved"]:
-        return "finish"
-    if state["attempts"] >= MAX_ATTEMPTS:
-        return "escalate"
-    return "retry"</pre>
-</div>
-</section>
-<!-- 12b · Ejemplo 1: código (2/2) -->
-<section class="slide scroll">
-<h2>Ejemplo 1: código (2/2) — grafo y ejecución</h2>
-<p class="small">Ahora conectamos los nodos. La función <code>route</code> devuelve una etiqueta y el diccionario indica a qué destino corresponde.</p>
-<div class="card code-card">
-<span class="tag">Código · parte 2 de 2</span>
-<pre class="code-example"># 5. Construcción del grafo.
+        return "finish"       # ya hay solución: terminar
+    if state["attempts"] &gt;= MAX_ATTEMPTS:
+        return "escalate"     # se alcanzó el límite: derivar
+    return "retry"            # todavía quedan intentos: volver a buscar
+
+# 5. Construcción del grafo.
 workflow = StateGraph(SupportState)
 workflow.add_node("search", search_knowledge)
 workflow.add_node("human", human_support)
 
 workflow.add_edge(START, "search")
-
 workflow.add_conditional_edges(
     "search",
     route,
     {
-        "finish": END,          # terminar si se resolvió
-        "escalate": "human",   # derivar a una persona
-        "retry": "search",     # volver a buscar: forma un ciclo
+        "finish": END,          # etiqueta -&gt; destino final
+        "escalate": "human",   # etiqueta -&gt; nodo de soporte humano
+        "retry": "search",     # etiqueta -&gt; vuelve a buscar (ciclo)
     },
 )
-
 workflow.add_edge("human", END)
 
-# Compilamos la definición del grafo.
 app = workflow.compile()
 
-# 6. Estado inicial: incluimos todos los campos requeridos.
+# 6. Ejecución: el estado inicial incluye todos los campos requeridos.
 initial_state: SupportState = {
     "query": "No puedo iniciar sesión",
     "attempts": 0,
@@ -816,11 +805,11 @@ initial_state: SupportState = {
     "escalated": False,
 }
 
-# Ejecutamos el grafo y mostramos el resultado.
 final_state = app.invoke(initial_state)
-print("Estado final:", final_state)</pre>
+print("Estado final:", final_state)
+</pre>
 </div>
-<p class="note"><b>Para probar el escalado:</b> cambiá <code>SOLVE_ON_ATTEMPT = 2</code> por <code>SOLVE_ON_ATTEMPT = 99</code>. La búsqueda no encontrará solución y, al llegar a 3 intentos, el grafo ejecutará <code>human_support</code>.</p>
+</div>
 </section>
 <!-- 13 · Ejemplo 1: salida -->
 <section class="slide">
@@ -832,9 +821,9 @@ print("Estado final:", final_state)</pre>
 <li>El estado arranca con <code>attempts=0</code>. Cada nodo devuelve <b>solo lo que cambia</b>; LangGraph lo fusiona.</li>
 <li><code>START → search</code>: el primer intento no encuentra solución (<code>solved=False</code>).</li>
 <li><code>route</code> lee el estado: no está resuelto y no llegó a 3 intentos → <code>"retry"</code> → vuelve a <code>search</code>. <b>Ese retorno es el ciclo</b> que una cadena lineal no puede hacer.</li>
-<li>En el segundo intento <code>solved=True</code>: <code>route</code> devuelve <code>"finish"</code> y el grafo termina sin escalar.</li>
+<li>En el segundo intento <code>solved=True</code>: <code>route</code> devuelve <code>"end"</code> y el grafo termina sin escalar.</li>
 </ul>
-<p class="note"><b>Probá el otro camino:</b> cambiá <code>SOLVE_ON_ATTEMPT = 2</code> por <code>SOLVE_ON_ATTEMPT = 99</code>. Tras 3 intentos, la ruta pasa a <code>"escalate"</code> → nodo <code>human</code> → <code>escalated=True</code> → END.</p>
+<p class="note"><b>Probá el otro camino:</b> cambiá <code>encontrado = intento &gt;= 2</code> por <code>encontrado = False</code>. Tras 3 intentos, la ruta pasa a <code>"escalate"</code> → nodo <code>human</code> → <code>escalated=True</code> → END.</p>
 </section>
 <!-- 14 · Ejemplo 2: diagrama y salida -->
 <section class="slide">
