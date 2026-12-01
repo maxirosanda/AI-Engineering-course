@@ -1418,104 +1418,173 @@ En Londres también está soleado, con 22°C.</pre>
 
 <section class="slide scroll">
   <h2>Ejercicio 2: solución completa y comentada</h2>
-  <p class="small" style="color:var(--muted)">Seguila con el mapa del slide anterior: cada bloque <b># 1 … # 6</b> del código es una pieza del dibujo.</p>
+  <p class="small" style="color:var(--muted)">Seguila con el mapa del slide anterior: cada <b>BLOQUE 1 … 6</b> del código es una pieza del dibujo. Leé los comentarios: explican qué hace cada línea.</p>
   <div class="grid" style="grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);align-items:stretch">
     <div class="card" style="padding:1vh .8vw"><span class="tag">Código completo · necesita OPENAI_API_KEY</span>
 <pre><span class="c"># =====================================================================</span>
 <span class="c"># EJERCICIO 2: agente ReAct con memoria (checkpointer)</span>
 <span class="c"># =====================================================================</span>
+<span class="c"># Qué hace: un agente del clima que PIENSA, USA una herramienta y</span>
+<span class="c"># RECUERDA la conversación entre una pregunta y la siguiente.</span>
+<span class="c">#</span>
 <span class="c"># Antes de correrlo (una sola vez), en la terminal:</span>
 <span class="c">#     pip install langgraph langchain-openai</span>
 <span class="c"># y guardá tu clave en la variable de entorno OPENAI_API_KEY.</span>
+<span class="c">#</span>
+<span class="c"># Cómo leerlo: tiene 6 BLOQUES numerados + main(). Cada bloque es una</span>
+<span class="c"># pieza del dibujo del slide anterior.</span>
 <span class="c"># =====================================================================</span>
-<span class="k">import</span> asyncio
-<span class="k">from</span> typing <span class="k">import</span> Annotated, TypedDict
-<span class="k">from</span> langchain_openai <span class="k">import</span> ChatOpenAI
+<span class="k">import</span> asyncio                                   <span class="c"># para correr funciones async</span>
+<span class="k">from</span> typing <span class="k">import</span> Annotated, TypedDict          <span class="c"># para declarar el tipo del Estado</span>
+<span class="k">from</span> langchain_openai <span class="k">import</span> ChatOpenAI          <span class="c"># el modelo de OpenAI</span>
 <span class="k">from</span> langchain_core.messages <span class="k">import</span> BaseMessage, HumanMessage
-<span class="k">from</span> langgraph.graph <span class="k">import</span> StateGraph, START, END
-<span class="k">from</span> langgraph.graph.message <span class="k">import</span> add_messages
-<span class="k">from</span> langgraph.prebuilt <span class="k">import</span> ToolNode, tools_condition
-<span class="k">from</span> langgraph.checkpoint.memory <span class="k">import</span> MemorySaver
+<span class="c">#   BaseMessage = el tipo de cualquier mensaje (usuario, IA o herramienta)</span>
+<span class="c">#   HumanMessage = un mensaje escrito por el usuario</span>
+<span class="k">from</span> langgraph.graph <span class="k">import</span> StateGraph, START, END   <span class="c"># piezas para armar el grafo</span>
+<span class="k">from</span> langgraph.graph.message <span class="k">import</span> add_messages     <span class="c"># el "reducer" del historial</span>
+<span class="k">from</span> langgraph.prebuilt <span class="k">import</span> ToolNode, tools_condition   <span class="c"># piezas ya hechas</span>
+<span class="k">from</span> langgraph.checkpoint.memory <span class="k">import</span> MemorySaver  <span class="c"># la "caja de fotos"</span>
+<span class="c">#   (END se importa pero acá no lo escribimos: tools_condition lo elige solo)</span>
 
 
-<span class="c"># 1. El Estado del agente.</span>
-<span class="c">#    add_messages hace que el historial sea ACUMULATIVO: cada nodo agrega</span>
-<span class="c">#    mensajes en vez de pisar los anteriores.</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># BLOQUE 1: el Estado (la "libreta" compartida del agente)</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># TypedDict = un diccionario con campos y tipos declarados.</span>
+<span class="c"># Acá hay un solo campo, "messages": la lista de mensajes de la charla.</span>
+<span class="c">#</span>
+<span class="c"># Annotated[..., add_messages] le agrega una REGLA al campo (un "reducer"):</span>
+<span class="c"># cuando un nodo devuelve mensajes nuevos, add_messages los AGREGA al final</span>
+<span class="c"># de la lista en vez de reemplazarla. Sin esto, cada nodo borraría el</span>
+<span class="c"># historial anterior y el agente no recordaría nada.</span>
 <span class="k">class</span> <span class="f">AgentState</span>(TypedDict):
     messages: Annotated[list[BaseMessage], add_messages]
 
 
-<span class="c"># 2. Herramientas. El docstring es lo que lee el LLM para decidir usarla.</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># BLOQUE 2: la herramienta y el nodo que la ejecuta</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># Una herramienta es una función común de Python. El LLM NO la ejecuta:</span>
+<span class="c"># solo PIDE usarla ("llamá a get_weather con location='Madrid'").</span>
 <span class="k">def</span> <span class="f">get_weather</span>(location: str):
     <span class="s">"""Consulta el clima actual."""</span>
+<span class="c">    # El docstring de arriba es lo que lee el LLM para decidir CUÁNDO usarla.</span>
+<span class="c">    # El type hint (location: str) le dice QUÉ parámetro pasarle.</span>
     <span class="k">return</span> <span class="s">"Soleado, 22°C"</span>     <span class="c"># simulado: siempre devuelve lo mismo</span>
 
+<span class="c"># Lista con todas las herramientas disponibles (acá hay una sola)</span>
 tools = [get_weather]
 
-<span class="c">#    ToolNode: un nodo ya hecho que ejecuta la herramienta que pidió el LLM</span>
-<span class="c">#    y devuelve el resultado como un mensaje con rol "tool".</span>
+<span class="c"># ToolNode = un nodo ya hecho que hace tres cosas:</span>
+<span class="c">#   1) lee el pedido de herramienta que hizo el LLM,</span>
+<span class="c">#   2) ejecuta la función correspondiente (get_weather),</span>
+<span class="c">#   3) guarda el resultado en el Estado como un mensaje con rol "tool".</span>
 tool_node = ToolNode(tools)
 
-<span class="c"># 3. El modelo. bind_tools le "presenta" las herramientas: a partir de acá</span>
-<span class="c">#    el LLM puede responder con texto o con un pedido de herramienta.</span>
+
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># BLOQUE 3: el modelo (el "cerebro")</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># temperature=0: respuestas lo más estables posible (menos "creatividad").</span>
+<span class="c"># bind_tools(tools): le "presenta" las herramientas al modelo. A partir de</span>
+<span class="c"># acá, en cada turno el modelo puede responder de DOS maneras:</span>
+<span class="c">#   a) con texto normal (la respuesta final), o</span>
+<span class="c">#   b) con un pedido de herramienta (su nombre + los argumentos).</span>
 model = ChatOpenAI(model=<span class="s">"gpt-4o-mini"</span>, temperature=<span class="w">0</span>).<span class="f">bind_tools</span>(tools)
 
 
-<span class="c"># 4. Nodo del agente: le manda TODO el historial al modelo</span>
-<span class="k">async def</span> <span class="f">call_model</span>(state: AgentState):
-    response = <span class="k">await</span> model.ainvoke(state[<span class="s">"messages"</span>])
-    <span class="c"># Devolvemos solo el mensaje nuevo; add_messages lo suma al historial</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># BLOQUE 4: el nodo "agent" (piensa)</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># Un nodo es una función que recibe el Estado y devuelve una actualización.</span>
+<span class="c"># async def + await: mientras espera a OpenAI, el programa no se traba.</span>
+<span class="k">async</span> <span class="k">def</span> <span class="f">call_model</span>(state: AgentState):
+<span class="c">    # state["messages"] es TODO el historial: preguntas, pedidos de</span>
+<span class="c">    # herramienta y resultados. Por eso el modelo "recuerda" lo anterior.</span>
+    response = <span class="k">await</span> model.<span class="f">ainvoke</span>(state[<span class="s">"messages"</span>])
+<span class="c">    # Devolvemos SOLO el mensaje nuevo, dentro de una lista. Gracias a</span>
+<span class="c">    # add_messages, LangGraph lo suma al final del historial.</span>
     <span class="k">return</span> {<span class="s">"messages"</span>: [response]}
 
 
-<span class="c"># 5. Construcción del grafo: el ciclo ReAct</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># BLOQUE 5: armar el grafo (el ciclo ReAct)</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># StateGraph(AgentState) = un grafo vacío que usa nuestra libreta (Estado).</span>
 workflow = StateGraph(AgentState)
-workflow.<span class="f">add_node</span>(<span class="s">"agent"</span>, call_model)   <span class="c"># piensa</span>
-workflow.<span class="f">add_node</span>(<span class="s">"tools"</span>, tool_node)    <span class="c"># actúa</span>
 
+<span class="c"># Nodos = las "estaciones". El primer texto es el nombre dentro del grafo;</span>
+<span class="c"># el segundo, la función que se ejecuta ahí.</span>
+workflow.<span class="f">add_node</span>(<span class="s">"agent"</span>, call_model)   <span class="c"># piensa: ¿respondo o pido una herramienta?</span>
+workflow.<span class="f">add_node</span>(<span class="s">"tools"</span>, tool_node)    <span class="c"># actúa: ejecuta la herramienta pedida</span>
+
+<span class="c"># Arista directa: al empezar, siempre se va al agente.</span>
 workflow.<span class="f">add_edge</span>(START, <span class="s">"agent"</span>)
 
-<span class="c">#    tools_condition mira el último mensaje del agente:</span>
-<span class="c">#      - si pidió una herramienta -&gt; va al nodo "tools"</span>
-<span class="c">#      - si no                    -&gt; va a END (el grafo termina)</span>
+<span class="c"># Arista condicional: después de "agent" hay DOS caminos posibles.</span>
+<span class="c"># tools_condition (ya hecha) mira el ÚLTIMO mensaje del agente:</span>
+<span class="c">#   - si pidió una herramienta -&gt; va al nodo "tools"</span>
+<span class="c">#   - si no pidió ninguna      -&gt; va a END y el grafo termina</span>
 workflow.<span class="f">add_conditional_edges</span>(<span class="s">"agent"</span>, tools_condition)
 
-<span class="c">#    Después de ejecutar la herramienta, SIEMPRE vuelve al agente para que</span>
-<span class="c">#    observe el resultado. Esta arista cierra el ciclo.</span>
+<span class="c"># Arista directa: después de ejecutar la herramienta SIEMPRE se vuelve al</span>
+<span class="c"># agente para que lea el resultado ("observar"). Esta flecha cierra el ciclo:</span>
+<span class="c">#     agent -&gt; tools -&gt; agent -&gt; ...   hasta que el agente conteste con texto.</span>
 workflow.<span class="f">add_edge</span>(<span class="s">"tools"</span>, <span class="s">"agent"</span>)
 
-<span class="c"># 6. Persistencia: MemorySaver guarda una "foto" del estado tras cada nodo.</span>
-<span class="c">#    (Vive en memoria: se pierde al cerrar el programa. Sirve para probar.)</span>
+
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># BLOQUE 6: la memoria (persistencia)</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># MemorySaver saca una "foto" del Estado después de cada nodo y la guarda.</span>
+<span class="c"># (Vive en la RAM: se pierde al cerrar el programa. Sirve para probar;</span>
+<span class="c"># en producción se usa un checkpointer con base de datos.)</span>
 memory = MemorySaver()
+
+<span class="c"># compile() "cierra" el grafo y lo convierte en un programa ejecutable.</span>
+<span class="c"># Al pasarle el checkpointer, el grafo guarda y carga las fotos por su cuenta.</span>
 app = workflow.<span class="f">compile</span>(checkpointer=memory)
 
 
-<span class="k">async def</span> <span class="f">main</span>():
-    <span class="c"># thread_id identifica la conversación. Mismo id = misma memoria.</span>
-    <span class="c"># recursion_limit: techo de pasos, para que un ciclo no gaste de más.</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="c"># MAIN: usar el agente (2 preguntas, 1 sola conversación)</span>
+<span class="c"># ---------------------------------------------------------------------</span>
+<span class="k">async</span> <span class="k">def</span> <span class="f">main</span>():
+<span class="c">    # thread_id = la etiqueta de la conversación. Mismo id = misma memoria.</span>
+<span class="c">    # recursion_limit = máximo de pasos por ejecución: si algo entra en un</span>
+<span class="c">    # ciclo infinito, se corta con error en vez de gastar tokens sin parar.</span>
     thread_config = {<span class="s">"configurable"</span>: {<span class="s">"thread_id"</span>: <span class="s">"sesion-1"</span>}, <span class="s">"recursion_limit"</span>: <span class="w">10</span>}
 
-    <span class="c"># Paso 1: una pregunta completa</span>
+<span class="c">    # --- Paso 1: una pregunta completa ---</span>
+<span class="c">    # Recorre: START -&gt; agent (pide get_weather) -&gt; tools (la ejecuta)</span>
+<span class="c">    #          -&gt; agent (redacta la respuesta) -&gt; END</span>
     r1 = <span class="k">await</span> app.<span class="f">ainvoke</span>(
         {<span class="s">"messages"</span>: [HumanMessage(content=<span class="s">"¿Qué tiempo hace en Madrid?"</span>)]},
         thread_config)
     <span class="f">print</span>(<span class="s">"--- Paso 1 ---"</span>)
-    <span class="f">print</span>(r1[<span class="s">"messages"</span>][-<span class="w">1</span>].content)   <span class="c"># [-1] = el último mensaje (la respuesta)</span>
+<span class="c">    # r1["messages"] es el historial completo; [-1] es el ÚLTIMO mensaje,</span>
+<span class="c">    # o sea, la respuesta final del agente.</span>
+    <span class="f">print</span>(r1[<span class="s">"messages"</span>][-<span class="w">1</span>].content)
 
-    <span class="c"># Paso 2: una pregunta que solo se entiende con el contexto anterior.</span>
-    <span class="c"># Mandamos SOLO el mensaje nuevo: el checkpointer carga el resto.</span>
+<span class="c">    # --- Paso 2: una pregunta que solo se entiende con el contexto ---</span>
+<span class="c">    # "¿Y en Londres?" no dice "clima": el agente lo deduce del paso 1.</span>
+<span class="c">    # Mandamos SOLO el mensaje nuevo: al ver el mismo thread_id, el</span>
+<span class="c">    # checkpointer carga el historial guardado y lo suma antes de ejecutar.</span>
     r2 = <span class="k">await</span> app.<span class="f">ainvoke</span>(
         {<span class="s">"messages"</span>: [HumanMessage(content=<span class="s">"¿Y en Londres?"</span>)]},
         thread_config)
     <span class="f">print</span>(<span class="s">"\n--- Paso 2 ---"</span>)
     <span class="f">print</span>(r2[<span class="s">"messages"</span>][-<span class="w">1</span>].content)
 
-    <span class="c"># Para comprobar la memoria: usá otro thread_id en el paso 2</span>
-    <span class="c"># (ej.: "sesion-2"). El agente ya no va a saber de qué le hablás.</span>
+<span class="c">    # Para comprobar la memoria: usá otro thread_id en el paso 2</span>
+<span class="c">    # (ej.: "sesion-2"). Es otra conversación: el agente no tiene</span>
+<span class="c">    # historial y no va a saber de qué le hablás.</span>
 
 
+<span class="c"># Corre main() solo si ejecutás ESTE archivo directamente (no si otro lo</span>
+<span class="c"># importa). asyncio.run arranca el "event loop" que necesitan las funciones async.</span>
 <span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
-    asyncio.run(main())</pre>
+    asyncio.<span class="f">run</span>(main())</pre>
     </div>
   </div>
 </section>
