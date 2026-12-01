@@ -197,6 +197,25 @@ html,body{transition:background .3s,color .3s}
   .viz .calle.usada{stroke:var(--orange);stroke-width:5}
   .viz .lugar{fill:var(--peach);stroke:var(--orange);stroke-width:3}
   .viz .lugar.actual{fill:var(--orange);stroke:var(--ink)}
+
+  /* ===== Grafo animado: recorrido del ejemplo de soporte ===== */
+  .graph-slide{gap:1.05vh}.graph-slide h2{font-size:clamp(1.5rem,2.8vw,2.25rem)}
+  .graph-board{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.3vh 1.5vw;box-shadow:0 8px 24px rgba(30,11,8,.06)}
+  .graph-topline{display:grid;grid-template-columns:1fr .55fr 1.25fr .55fr 1.15fr;align-items:center;gap:.55vw}
+  .g-node{position:relative;z-index:1;min-height:6.7vh;border:2px solid var(--node-line);border-radius:13px;background:var(--cream);padding:.8vh .65vw;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:.25vh}
+  .g-node b{font-size:clamp(.8rem,1.25vw,1.05rem)}.g-node small{font-family:"JetBrains Mono",monospace;color:var(--muted);font-size:clamp(.58rem,.8vw,.72rem);line-height:1.3}.g-node em{font-style:normal;font-size:clamp(.56rem,.72vw,.68rem);font-weight:700;color:var(--orange-d)}
+  .g-node.start,.g-node.end{border-color:var(--muted);background:var(--hover)}.g-node.work{border-color:var(--orange);background:var(--peach)}.g-node.decision{border-color:var(--warn);background:var(--glow2);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border-radius:0;padding:1.1vh 1.1vw}
+  .g-node.escalated{border-color:var(--orange);background:var(--orange);color:white}.g-node.escalated b{color:white}.g-node.escalated small,.g-node.escalated em{color:#fff}.g-node.idle{opacity:.42;border-style:dashed}
+  .g-edge{position:relative;height:3px;background:var(--line);border-radius:10px}.g-edge i{position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--orange),transparent);transform:translateX(-110%);animation:edgeFlow 2.5s ease-in-out infinite}.g-edge span{position:absolute;top:-1.5em;left:50%;transform:translateX(-50%);font-size:clamp(.52rem,.65vw,.62rem);white-space:nowrap;color:var(--muted)}
+  .branch-area{display:grid;grid-template-columns:1fr 1fr;gap:5vw;margin:1.8vh 8vw 0;position:relative}.branch-area:before{content:"";position:absolute;top:0;left:25%;right:25%;height:2px;background:var(--line)}.branch:before{content:"";position:absolute;top:-1.8vh;width:2px;height:1.8vh;background:var(--line)}.branch{display:flex;flex-direction:column;align-items:center;gap:.25vh;position:relative}.branch-label{font-family:"JetBrains Mono",monospace;font-size:clamp(.62rem,.82vw,.75rem);font-weight:700;color:var(--muted)}.branch .g-node{width:min(100%,15rem);min-height:5.2vh}.branch.urgent .branch-label{color:var(--orange-d)}
+  .g-edge.vertical{height:2.3vh;width:3px;background:var(--line);border-radius:8px}.g-edge.vertical i{background:linear-gradient(180deg,transparent,var(--orange),transparent);transform:translateY(-110%);animation:edgeFlowY 2.5s ease-in-out infinite}.g-edge.vertical span{left:1rem;top:50%;transform:translateY(-50%)}.g-edge.en i,.g-edge.en2 i{animation:none}.muted-end{opacity:.4}
+  .state-timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:.8vw}.state-step{display:flex;flex-direction:column;gap:.18vh;border:1px solid var(--line);border-radius:12px;padding:.7vh .9vw;background:var(--card);font-size:clamp(.62rem,.85vw,.78rem);opacity:.42;animation:stateReveal 9s ease-in-out infinite}.state-step b{font-size:clamp(.68rem,.95vw,.86rem);margin-bottom:.2vh}.state-step strong{color:var(--orange-d)}.state-step.s1{animation-delay:0s}.state-step.s2{animation-delay:2.8s}.state-step.s3{animation-delay:5.6s}
+  .g1{animation:nodePulse 9s ease-in-out infinite}.g2{animation:nodePulse 9s ease-in-out 1.3s infinite}.g3{animation:nodePulse 9s ease-in-out 2.6s infinite}.g4{animation:nodePulse 9s ease-in-out 4.3s infinite}.g5{animation:nodePulse 9s ease-in-out 5.7s infinite}.eu i,.eu2 i{animation-delay:3.6s}.e2 i{animation-delay:1.3s}.e1 i{animation-delay:.2s}
+  .graph-note{font-size:clamp(.72rem,1.05vw,.9rem);padding:.8vh 1vw}
+  @keyframes edgeFlow{0%,12%{transform:translateX(-110%)}55%,100%{transform:translateX(110%)}}@keyframes edgeFlowY{0%,12%{transform:translateY(-110%)}55%,100%{transform:translateY(110%)}}
+  @keyframes nodePulse{0%,8%,100%{box-shadow:none;filter:none}3%,6%{box-shadow:0 0 0 5px rgba(255,99,41,.18);filter:brightness(1.06)}}@keyframes stateReveal{0%,8%,100%{opacity:.42;transform:translateY(0);border-color:var(--line)}3%,7%{opacity:1;transform:translateY(-3px);border-color:var(--orange);box-shadow:0 5px 18px rgba(255,99,41,.12)}}
+  @media(max-width:900px){.graph-topline{grid-template-columns:1fr .3fr 1fr .3fr 1fr}.branch-area{margin-left:2vw;margin-right:2vw;gap:2vw}.graph-board{padding:1vh}.g-node small{font-size:.58rem}}@media(prefers-reduced-motion:reduce){.graph-slide *{animation:none!important}}
+
 </style>
 <script>try{var q=new URLSearchParams(location.search).get('tema');var t=(q==='dark'||q==='light')?q:localStorage.getItem('curso-theme');if(q==='dark'||q==='light')localStorage.setItem('curso-theme',q);if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 </head>
@@ -448,24 +467,29 @@ final = app.<span class="f">invoke</span>({
 </section>
 
 <!-- 5b · Estado: cómo evoluciona -->
-<section class="slide">
-  <span class="tag" style="align-self:flex-start">Concepto 1</span>
-  <h2>Cómo va cambiando el estado, paso a paso</h2>
-  <p class="small">Seguimos el caso <b>"Mi router no prende"</b> por el grafo del código anterior:</p>
-  <div class="flow">
-    <div class="node">START<small>estado inicial</small></div><span class="arrow">→</span>
-    <div class="node m">clasificar<small>categoria = "urgente"<br>+1 mensaje</small></div><span class="arrow">→</span>
-    <div class="node">decidir<small>¿es urgente?</small></div><span class="arrow">→</span>
-    <div><div class="node o" style="margin-bottom:.5vh">escalar<small>is_escalated = True<br>+1 mensaje</small></div><div class="node" style="opacity:.45">responder<small>no se usa en este caso</small></div></div><span class="arrow">→</span>
-    <div class="node">END</div>
+<section class="slide graph-slide">
+<span class="tag" style="align-self:flex-start">Concepto 1 · Recorrido visual</span>
+<h2>Cómo se ejecuta el grafo del código</h2>
+<p class="small">Caso de ejemplo: <b>"Mi router no prende"</b>. Seguí el recorrido: los nodos trabajan y la función <code>decidir</code> elige la rama.</p>
+<div class="graph-board">
+  <div class="graph-topline">
+    <div class="g-node start g1"><b>START</b><small>estado inicial</small></div>
+    <div class="g-edge e1"><i></i><span>add_edge</span></div>
+    <div class="g-node work g2"><b>clasificar</b><small>lee el mensaje<br>categoria = "urgente"</small><em>+1 mensaje</em></div>
+    <div class="g-edge e2"><i></i><span>sale del nodo</span></div>
+    <div class="g-node decision g3"><b>decidir</b><small>¿categoria<br>== "urgente"?</small><em>función · no es nodo</em></div>
   </div>
-  <table>
-    <tr><th>Campo</th><th>1 · Inicio</th><th>2 · Después de clasificar</th><th>3 · Después de escalar</th></tr>
-    <tr><td>messages <small>(reducer: suma)</small></td><td>1 mensaje<br><small>user: "Mi router no prende"</small></td><td><b style="color:var(--orange)">2 mensajes</b><br><small>+ ai: "Clasifiqué tu caso como: urgente"</small></td><td><b style="color:var(--orange)">3 mensajes</b><br><small>+ ai: "Te paso con una persona…"</small></td></tr>
-    <tr><td>categoria <small>(sin reducer: reemplaza)</small></td><td>"sin_clasificar"</td><td><b style="color:var(--orange)">"urgente"</b></td><td>"urgente"</td></tr>
-    <tr><td>is_escalated <small>(sin reducer: reemplaza)</small></td><td>False</td><td>False</td><td><b style="color:var(--orange)">True</b></td></tr>
-  </table>
-  <p class="note">En <b style="color:var(--orange)">naranja</b>, lo que cambió en cada paso. Cada nodo devolvió <b>solo su cambio</b>: lo demás quedó intacto, y los mensajes <b>se acumularon</b> en vez de pisarse.</p>
+  <div class="branch-area">
+    <div class="branch urgent"><div class="branch-label">caso_urgente</div><div class="g-edge vertical eu"><i></i><span>ruta elegida</span></div><div class="g-node escalated g4"><b>escalar</b><small>is_escalated = True</small><em>+1 mensaje</em></div><div class="g-edge vertical eu2"><i></i></div><div class="g-node end g5"><b>END</b><small>fin del recorrido</small></div></div>
+    <div class="branch normal"><div class="branch-label">caso_normal</div><div class="g-edge vertical en"><i></i><span>si NO fuera urgente</span></div><div class="g-node idle"><b>responder</b><small>"Probá reiniciar<br>el equipo"</small><em>este caso no pasa por acá</em></div><div class="g-edge vertical en2"><i></i></div><div class="g-node end muted-end"><b>END</b><small>fin alternativo</small></div></div>
+  </div>
+</div>
+<div class="state-timeline">
+  <div class="state-step s1"><b>1 · Estado inicial</b><span>messages: 1 mensaje</span><span>categoria: "sin_clasificar"</span><span>is_escalated: False</span></div>
+  <div class="state-step s2"><b>2 · Después de clasificar</b><span>messages: <strong>2 mensajes</strong> (+1)</span><span>categoria: <strong>"urgente"</strong></span><span>is_escalated: False</span></div>
+  <div class="state-step s3"><b>3 · Después de escalar</b><span>messages: <strong>3 mensajes</strong> (+1)</span><span>categoria: "urgente"</span><span>is_escalated: <strong>True</strong></span></div>
+</div>
+<p class="note graph-note"><b>Clave:</b> <code>decidir</code> devuelve la etiqueta <code>caso_urgente</code>; el diccionario de <code>add_conditional_edges</code> la traduce al nodo <code>escalar</code>. La rama <code>responder</code> existe, pero en este ejemplo queda sin ejecutar.</p>
 </section>
 
 <!-- 6 · Reducers -->
