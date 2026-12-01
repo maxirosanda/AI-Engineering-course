@@ -201,19 +201,31 @@ html,body{transition:background .3s,color .3s}
   /* ===== Grafo animado: recorrido del ejemplo de soporte ===== */
   .graph-slide{gap:1.05vh}.graph-slide h2{font-size:clamp(1.5rem,2.8vw,2.25rem)}
   .graph-board{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.3vh 1.5vw;box-shadow:0 8px 24px rgba(30,11,8,.06)}
+  .graph-livebar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1rem;padding:.8vh 1vw;margin-bottom:1.5vh;border:2px solid var(--orange);border-radius:12px;background:var(--peach);min-height:6vh}
+  .live-indicator{display:flex;align-items:center;gap:.5rem;font-size:clamp(.62rem,.8vw,.75rem);font-weight:900;letter-spacing:.08em;color:var(--orange-d);white-space:nowrap}
+  .live-dot{width:10px;height:10px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 5px rgba(255,99,41,.16);animation:livePulse 1.2s infinite}
+  .live-location{display:flex;flex-direction:column;gap:.1rem;min-width:0}
+  .live-location small{font-size:clamp(.55rem,.68vw,.65rem);font-weight:800;letter-spacing:.1em;color:var(--muted)}
+  .live-location strong{font-size:clamp(.9rem,1.35vw,1.15rem);color:var(--ink);line-height:1.15}
+  .live-counter{font:800 clamp(.8rem,1vw,.95rem) "JetBrains Mono",monospace;color:var(--orange-d);white-space:nowrap}
+  @keyframes livePulse{50%{box-shadow:0 0 0 9px rgba(255,99,41,0)}}
   .graph-topline{display:grid;grid-template-columns:1fr .55fr 1.25fr .55fr 1.15fr;align-items:center;gap:.55vw}
-  .g-node{position:relative;z-index:1;min-height:6.7vh;border:2px solid var(--node-line);border-radius:13px;background:var(--cream);padding:.8vh .65vw;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:.25vh}
+  .g-node{position:relative;z-index:1;min-height:7.5vh;border:2px solid var(--node-line);border-radius:13px;background:var(--cream);padding:.8vh .65vw;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:.25vh}
   .g-node b{font-size:clamp(.8rem,1.25vw,1.05rem)}.g-node small{font-family:"JetBrains Mono",monospace;color:var(--muted);font-size:clamp(.58rem,.8vw,.72rem);line-height:1.3}.g-node em{font-style:normal;font-size:clamp(.56rem,.72vw,.68rem);font-weight:700;color:var(--orange-d)}
   .g-node.start,.g-node.end{border-color:var(--muted);background:var(--hover)}.g-node.work{border-color:var(--orange);background:var(--peach)}.g-node.decision{border-color:var(--warn);background:var(--glow2);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border-radius:0;padding:1.1vh 1.1vw}
-  .g-node.escalated{border-color:var(--orange);background:var(--orange);color:white}.g-node.escalated b{color:white}.g-node.escalated small,.g-node.escalated em{color:#fff}.g-node.idle{opacity:.42;border-style:dashed}
-  .graph-slide .g-node{transition:opacity .25s,box-shadow .25s,transform .25s,filter .25s}.graph-slide .g-node.flow-active{opacity:1;box-shadow:0 0 0 5px rgba(255,99,41,.22),0 8px 22px rgba(255,99,41,.16);transform:translateY(-3px);filter:brightness(1.06)}.graph-slide .g-node.flow-done{opacity:1;border-color:var(--orange)}.branch-label.flow-active{color:var(--orange-d);text-shadow:0 0 10px rgba(255,99,41,.25)}
-  .graph-controls{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:1.1vh}.graph-controls button{border:1px solid var(--orange);border-radius:9px;padding:.55vh .9vw;background:var(--card);color:var(--ink);font-weight:700;cursor:pointer;font-size:clamp(.65rem,.85vw,.8rem)}.graph-controls button.primary{background:var(--orange);color:white}.graph-status{margin-left:auto;font-size:clamp(.65rem,.9vw,.82rem);font-weight:700;color:var(--orange-d);min-width:30%;text-align:right}
-  .g-edge{position:relative;height:3px;background:var(--line);border-radius:10px;transition:background .25s,box-shadow .25s}.g-edge i{position:absolute;inset:0;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .55s ease}.g-edge.active i,.g-edge.done i{transform:scaleX(1)}.g-edge.active{box-shadow:0 0 0 4px rgba(255,99,41,.13)}.g-edge span{position:absolute;top:-1.5em;left:50%;transform:translateX(-50%);font-size:clamp(.52rem,.65vw,.62rem);white-space:nowrap;color:var(--muted)}
-  .branch-area{display:grid;grid-template-columns:1fr 1fr;gap:5vw;margin:1.8vh 8vw 0;position:relative}.branch-area:before{content:"";position:absolute;top:0;left:25%;right:25%;height:2px;background:var(--line)}.branch:before{content:"";position:absolute;top:-1.8vh;width:2px;height:1.8vh;background:var(--line)}.branch{display:flex;flex-direction:column;align-items:center;gap:.25vh;position:relative}.branch-label{font-family:"JetBrains Mono",monospace;font-size:clamp(.62rem,.82vw,.75rem);font-weight:700;color:var(--muted)}.branch .g-node{width:min(100%,15rem);min-height:5.2vh}.branch.urgent .branch-label{color:var(--orange-d)}
-  .g-edge.vertical{height:2.3vh;width:3px;background:var(--line);border-radius:8px}.g-edge.vertical i{background:linear-gradient(180deg,transparent,var(--orange),transparent);transform:translateY(-110%);animation:edgeFlowY 2.5s ease-in-out infinite}.g-edge.vertical span{left:1rem;top:50%;transform:translateY(-50%)}.g-edge.en i,.g-edge.en2 i{animation:none}.muted-end{opacity:.4}
-  .state-timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:.8vw}.state-step{display:flex;flex-direction:column;gap:.18vh;border:1px solid var(--line);border-radius:12px;padding:.7vh .9vw;background:var(--card);font-size:clamp(.62rem,.85vw,.78rem);opacity:.45;transition:opacity .25s,border-color .25s,transform .25s,box-shadow .25s}.state-step b{font-size:clamp(.68rem,.95vw,.86rem);margin-bottom:.2vh}.state-step strong{color:var(--orange-d)}.state-step.reached{opacity:1;border-color:var(--orange);transform:translateY(-2px);box-shadow:0 5px 18px rgba(255,99,41,.12)}
+  .g-node.escalated{border-color:var(--orange);background:var(--orange);color:white}.g-node.escalated b{color:white}.g-node.escalated small,.g-node.escalated em{color:#fff}.g-node.idle{opacity:.35;border-style:dashed}
+  .graph-slide .g-node{transition:opacity .3s,box-shadow .3s,transform .3s,filter .3s,border-color .3s}
+  .graph-slide .g-node.flow-active{opacity:1!important;border:4px solid var(--orange)!important;outline:4px solid rgba(255,99,41,.2);outline-offset:3px;box-shadow:0 0 0 8px rgba(255,99,41,.12),0 12px 28px rgba(255,99,41,.22);transform:translateY(-5px) scale(1.035);filter:brightness(1.08);z-index:5}
+  .graph-slide .g-node.flow-done{opacity:.72;border-color:var(--orange)}
+  .branch-label.flow-active{color:var(--orange-d);background:var(--peach);border:1px solid var(--orange);border-radius:8px;padding:.35rem .7rem;box-shadow:0 3px 12px rgba(255,99,41,.12)}
+  .graph-controls{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:1.4vh}.graph-controls button{border:1px solid var(--orange);border-radius:9px;padding:.65vh .95vw;background:var(--card);color:var(--ink);font-weight:700;cursor:pointer;font-size:clamp(.65rem,.85vw,.8rem)}.graph-controls button.primary{background:var(--orange);color:white}.graph-status{flex:1 1 100%;margin-top:.3rem;padding:.7vh .8vw;border-radius:9px;background:var(--hover);font-size:clamp(.68rem,.9vw,.82rem);font-weight:700;color:var(--ink);min-height:2.6em;text-align:left}
+  .g-edge{position:relative;height:4px;background:var(--line);border-radius:10px;transition:background .25s,box-shadow .25s}.g-edge i{position:absolute;inset:0;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .55s ease}.g-edge.active i,.g-edge.done i{transform:scaleX(1)}.g-edge.active{box-shadow:0 0 0 5px rgba(255,99,41,.18);background:var(--orange)}.g-edge span{position:absolute;top:-1.5em;left:50%;transform:translateX(-50%);font-size:clamp(.52rem,.65vw,.62rem);white-space:nowrap;color:var(--muted)}
+  .branch-area{display:grid;grid-template-columns:1fr 1fr;gap:5vw;margin:1.8vh 8vw 0;position:relative}.branch-area:before{content:"";position:absolute;top:0;left:25%;right:25%;height:2px;background:var(--line)}.branch:before{content:"";position:absolute;top:-1.8vh;width:2px;height:1.8vh;background:var(--line)}.branch{display:flex;flex-direction:column;align-items:center;gap:.25vh;position:relative}.branch-label{font-family:"JetBrains Mono",monospace;font-size:clamp(.62rem,.82vw,.75rem);font-weight:700;color:var(--muted)}.branch .g-node{width:min(100%,15rem);min-height:5.8vh}
+  .g-edge.vertical{height:2.3vh;width:4px;background:var(--line);border-radius:8px}.g-edge.vertical i{background:var(--orange);transform:scaleY(0);transform-origin:top;transition:transform .55s ease;animation:none}.g-edge.vertical.active i,.g-edge.vertical.done i{transform:scaleY(1)}.g-edge.vertical span{left:1rem;top:50%;transform:translateY(-50%)}.muted-end{opacity:.35}
+  .state-timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:.8vw}.state-step{display:flex;flex-direction:column;gap:.18vh;border:1px solid var(--line);border-radius:12px;padding:.7vh .9vw;background:var(--card);font-size:clamp(.62rem,.85vw,.78rem);opacity:.38;transition:opacity .25s,border-color .25s,transform .25s,box-shadow .25s}.state-step b{font-size:clamp(.68rem,.95vw,.86rem);margin-bottom:.2vh}.state-step strong{color:var(--orange-d)}.state-step.reached{opacity:1;border:2px solid var(--orange);transform:translateY(-2px);box-shadow:0 5px 18px rgba(255,99,41,.12)}
   .graph-note{font-size:clamp(.72rem,1.05vw,.9rem);padding:.8vh 1vw}
-  @media(max-width:900px){.graph-topline{grid-template-columns:1fr .3fr 1fr .3fr 1fr}.branch-area{margin-left:2vw;margin-right:2vw;gap:2vw}.graph-board{padding:1vh}.g-node small{font-size:.58rem}}@media(prefers-reduced-motion:reduce){.graph-slide *{animation:none!important}}
+  @media(max-width:900px){.graph-topline{grid-template-columns:1fr .3fr 1fr .3fr 1fr}.branch-area{margin-left:2vw;margin-right:2vw;gap:2vw}.graph-board{padding:1vh}.g-node small{font-size:.58rem}.graph-livebar{grid-template-columns:1fr auto}.live-indicator{grid-column:1/-1}}
+  @media(prefers-reduced-motion:reduce){.graph-slide *{animation:none!important;transition:none!important}}
 
 </style>
 <script>try{var q=new URLSearchParams(location.search).get('tema');var t=(q==='dark'||q==='light')?q:localStorage.getItem('curso-theme');if(q==='dark'||q==='light')localStorage.setItem('curso-theme',q);if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -471,6 +483,11 @@ final = app.<span class="f">invoke</span>({
 <h2>Cómo se ejecuta el grafo del código</h2>
 <p class="small">Caso de ejemplo: <b>"Mi router no prende"</b>. Seguí el recorrido: los nodos trabajan y la función <code>decidir</code> elige la rama.</p>
 <div class="graph-board">
+  <div class="graph-livebar" aria-live="polite">
+    <div class="live-indicator"><span class="live-dot"></span><span id="graph-phase">ESPERANDO INICIO</span></div>
+    <div class="live-location"><small>EN ESTE MOMENTO</small><strong id="graph-current">Todavía no comenzó</strong></div>
+    <div class="live-counter" id="graph-counter">0 / 10</div>
+  </div>
   <div class="graph-topline">
     <div class="g-node start g1"><b>START</b><small>estado inicial</small></div>
     <div class="g-edge e1"><i></i><span>add_edge</span></div>
@@ -1361,27 +1378,26 @@ Respuesta: "El cliente 102 tuvo 3 pedidos por un total de $14.500."</pre>
     const slide = document.querySelector('.graph-slide');
     if (!slide) return;
     const $ = (sel) => slide.querySelector(sel);
-    const nodes = ['.g1','.g2','.g3','.g4','.g5'];
-    const edges = ['.e1','.e2','.eu','.eu2'];
-    const states = ['.s1','.s2','.s3'];
     const route = [
-      {kind:'node', sel:'.g1', text:'1/10 · START: comienza la ejecución con el estado inicial.', state:0},
-      {kind:'edge', sel:'.e1', text:'2/10 · add_edge(START, "clasificar"): el flujo pasa al nodo clasificar.', state:0},
-      {kind:'node', sel:'.g2', text:'3/10 · clasificar: lee el mensaje y agrega la categoría urgente.', state:1},
-      {kind:'edge', sel:'.e2', text:'4/10 · Sale de clasificar y se ejecuta la función de enrutamiento.', state:1},
-      {kind:'node', sel:'.g3', text:'5/10 · decidir(state): evalúa la categoría y devuelve "caso_urgente".', state:1},
-      {kind:'route', sel:'.urgent .branch-label', text:'6/10 · El diccionario traduce "caso_urgente" al nodo "escalar".', state:1},
-      {kind:'edge', sel:'.eu', text:'7/10 · Se toma la rama urgente: el flujo llega a escalar.', state:1},
-      {kind:'node', sel:'.g4', text:'8/10 · escalar: agrega el mensaje de derivación y cambia is_escalated a True.', state:2},
-      {kind:'edge', sel:'.eu2', text:'9/10 · El nodo escalar termina y conecta con END.', state:2},
-      {kind:'node', sel:'.g5', text:'10/10 · END: finaliza el grafo. La rama responder no se ejecutó.', state:2}
+      {kind:'node', sel:'.g1', place:'START · estado inicial', phase:'INICIO', text:'1/10 · Estamos en START. LangGraph recibe el estado inicial: el mensaje del cliente, categoria = "sin_clasificar" e is_escalated = False.', state:0},
+      {kind:'edge', sel:'.e1', place:'Transición: START → clasificar', phase:'AVANZANDO', text:'2/10 · El flujo recorre la arista fija add_edge(START, "clasificar"). Todavía no se ejecutó clasificar: estamos pasando al siguiente nodo.', state:0},
+      {kind:'node', sel:'.g2', place:'NODO ACTUAL: clasificar', phase:'EJECUTANDO NODO', text:'3/10 · Ahora sí estamos dentro de clasificar. Lee "Mi router no prende", lo marca como urgente y agrega un mensaje. El estado queda actualizado.', state:1},
+      {kind:'edge', sel:'.e2', place:'Transición: clasificar → decidir', phase:'SALIENDO DEL NODO', text:'4/10 · clasificar terminó. LangGraph llama a la función decidir porque está configurada en add_conditional_edges. La flecha indica el paso hacia esa evaluación.', state:1},
+      {kind:'node', sel:'.g3', place:'FUNCIÓN ACTUAL: decidir(state)', phase:'EVALUANDO CONDICIÓN', text:'5/10 · Estamos ejecutando decidir(state). Comprueba categoria == "urgente" y devuelve la etiqueta "caso_urgente". Atención: es una función de enrutamiento, no un nodo registrado.', state:1},
+      {kind:'route', sel:'.urgent .branch-label', place:'RUTA ELEGIDA: caso_urgente', phase:'ELIGIENDO CAMINO', text:'6/10 · La función devolvió "caso_urgente". LangGraph busca esa clave en el diccionario y obtiene "escalar": esa es la traducción entre etiqueta y nodo destino.', state:1},
+      {kind:'edge', sel:'.eu', place:'Transición: caso_urgente → escalar', phase:'AVANZANDO POR LA RAMA', text:'7/10 · Se recorre únicamente la rama urgente. La rama caso_normal → responder queda sin recorrer.', state:1},
+      {kind:'node', sel:'.g4', place:'NODO ACTUAL: escalar', phase:'EJECUTANDO NODO', text:'8/10 · Ahora estamos dentro de escalar. Agrega el mensaje "Te paso con una persona del equipo." y cambia is_escalated a True.', state:2},
+      {kind:'edge', sel:'.eu2', place:'Transición: escalar → END', phase:'SALIENDO DEL NODO', text:'9/10 · escalar terminó y su arista fija add_edge("escalar", END) lleva la ejecución al final.', state:2},
+      {kind:'node', sel:'.g5', place:'END · ejecución finalizada', phase:'FINALIZADO', text:'10/10 · Llegamos a END. El grafo terminó. Resultado: categoria = "urgente", is_escalated = True y tres mensajes en el historial.', state:2}
     ];
     let step = -1, timer = null;
     const play = $('#graph-play'), next = $('#graph-step'), reset = $('#graph-reset'), status = $('#graph-status');
+    const current = $('#graph-current'), phase = $('#graph-phase'), counter = $('#graph-counter');
+    const stateCards = ['.s1','.s2','.s3'];
+    const allMarks = ['.g1','.g2','.g3','.g4','.g5','.e1','.e2','.eu','.eu2','.urgent .branch-label'];
     function clearMarks(){
-      [...nodes,...edges].forEach(sel => { const el=$(sel); el?.classList.remove('flow-active','flow-done','active','done'); });
-      $('.urgent .branch-label')?.classList.remove('flow-active');
-      states.forEach(sel => $(sel)?.classList.remove('reached'));
+      allMarks.forEach(sel => $(sel)?.classList.remove('flow-active','flow-done','active','done'));
+      stateCards.forEach(sel => $(sel)?.classList.remove('reached'));
     }
     function render(){
       clearMarks();
@@ -1392,24 +1408,31 @@ Respuesta: "El cliente 102 tuvo 3 pedidos por un total de $14.500."</pre>
         if(item.kind==='edge') el.classList.add(i===step?'active':'done');
         else el.classList.add(i===step?'flow-active':'flow-done');
       });
-      if(step>=0){
+      if(step < 0){
+        current.textContent='Todavía no comenzó';
+        phase.textContent='ESPERANDO INICIO';
+        counter.textContent='0 / 10';
+        status.textContent='Presioná “Iniciar recorrido” o avanzá manualmente. El punto resaltado siempre indica dónde está la ejecución.';
+      } else {
         const item=route[step];
-        if(item.kind==='route') $(item.sel)?.classList.add('flow-active');
-        states.forEach((sel,i)=>{ if(i<=item.state) $(sel)?.classList.add('reached'); });
+        current.textContent=item.place;
+        phase.textContent=item.phase;
+        counter.textContent=(step+1)+' / 10';
         status.textContent=item.text;
-      } else status.textContent='Listo: el grafo espera el estado inicial.';
+        stateCards.forEach((sel,i)=>{if(i<=item.state)$(sel)?.classList.add('reached');});
+      }
       play.textContent=timer?'Ⅱ Pausar':(step>=route.length-1?'↻ Repetir':'▶ Iniciar recorrido');
     }
+    function stop(){if(timer){clearInterval(timer);timer=null;} render();}
     function advance(){
       if(step<route.length-1){step++;render();}
       if(step>=route.length-1) stop();
     }
-    function stop(){if(timer){clearInterval(timer);timer=null;} play.textContent=step>=route.length-1?'↻ Repetir':'▶ Iniciar recorrido';}
     function start(){
-      if(step>=route.length-1) step=-1;
       if(timer){stop();return;}
+      if(step>=route.length-1) step=-1;
       advance();
-      if(step<route.length-1){timer=setInterval(advance,1250);play.textContent='Ⅱ Pausar';}
+      if(step<route.length-1){timer=setInterval(advance,1900);render();}
     }
     play.addEventListener('click',start);
     next.addEventListener('click',()=>{stop();if(step>=route.length-1)step=-1;advance();});
