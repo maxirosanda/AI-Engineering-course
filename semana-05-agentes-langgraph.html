@@ -323,26 +323,57 @@ html,body{transition:background .3s,color .3s}
 </section>
 
 <!-- 5 · Estado -->
-<section class="slide">
+<section class="slide scroll">
   <span class="tag" style="align-self:flex-start">Concepto 1</span>
   <h2>El Estado: la memoria compartida del grafo</h2>
-  <div class="card">
-    <h3>🏭 Una línea de ensamblaje</h3>
-    <p class="small">El <b>Estado</b> es el producto que viaja por la cinta. Cada estación (<b>nodo</b>) puede leerlo, modificarlo o agregarle piezas antes de pasarlo a la siguiente.</p>
-  </div>
-<pre><span class="k">from</span> typing <span class="k">import</span> Annotated, TypedDict, List
+  <p class="small">🏭 Pensalo como una <b>línea de ensamblaje</b>: el Estado es el producto que viaja por la cinta, y cada estación (<b>nodo</b>) lo lee y le agrega piezas.</p>
+  <div class="grid" style="grid-template-columns:1.5fr 1fr;grid-template-rows:minmax(0,1fr);align-items:stretch">
+    <div class="card" style="padding:1vh .8vw"><span class="tag">Código completo y comentado</span>
+<pre><span class="c"># ---- 1. Imports: qué trae cada pieza ----</span>
+<span class="k">from</span> typing <span class="k">import</span> Annotated, TypedDict, List
+<span class="c">#   TypedDict -> diccionario con claves y tipos declarados</span>
+<span class="c">#   Annotated -> le pega una "regla" extra a un tipo</span>
 <span class="k">from</span> langchain_core.messages <span class="k">import</span> BaseMessage
+<span class="c">#   BaseMessage -> clase madre de HumanMessage, AIMessage...</span>
 <span class="k">from</span> langgraph.graph.message <span class="k">import</span> add_messages
+<span class="c">#   add_messages -> el "reducer": AGREGA mensajes al historial</span>
 
-<span class="c"># El esquema de nuestra "memoria de trabajo"</span>
+<span class="c"># ---- 2. El esquema: qué datos viven en la memoria ----</span>
 <span class="k">class</span> <span class="f">AgentState</span>(TypedDict):
-    <span class="c"># El historial de mensajes: el campo más común.</span>
-    <span class="c"># Annotated + un "reducer" definen CÓMO se actualiza este campo</span>
+
+    <span class="c"># Historial de la charla (usuario + IA + herramientas).</span>
+    <span class="c"># Con reducer: lo nuevo se SUMA a lo anterior.</span>
     messages: Annotated[List[BaseMessage], add_messages]
-    <span class="c"># Campos propios para la lógica de negocio</span>
-    is_escalated: bool
-    current_step: str</pre>
-  <p class="note"><code>TypedDict</code> = un diccionario con <b>claves y tipos declarados</b>. Deja a la vista qué datos están "vivos" en la aplicación.</p>
+
+    <span class="c"># Campos propios, SIN reducer: lo nuevo REEMPLAZA al valor viejo.</span>
+    is_escalated: bool    <span class="c"># ¿el caso pasó a un humano?</span>
+    current_step: str     <span class="c"># en qué paso del flujo vamos</span>
+
+<span class="c"># ---- 3. Un nodo que usa el estado ----</span>
+<span class="k">def</span> <span class="f">clasificar</span>(state: AgentState):
+    ultimo = state[<span class="s">"messages"</span>][-<span class="w">1</span>]        <span class="c"># LEER: el último mensaje</span>
+    <span class="f">print</span>(<span class="s">"Analizando:"</span>, ultimo.content)
+
+    <span class="c"># ESCRIBIR: devolvemos SOLO lo que cambia.</span>
+    <span class="c"># messages e is_escalated no se tocan: quedan como estaban.</span>
+    <span class="k">return</span> {<span class="s">"current_step"</span>: <span class="s">"clasificado"</span>}</pre>
+    </div>
+    <div class="card" style="padding:1vh .8vw;justify-content:flex-start">
+      <h3>👀 Qué pasa al correr el nodo</h3>
+      <table class="plain">
+        <tr><th>Campo</th><th>Antes</th><th>El nodo devuelve</th><th>Después</th></tr>
+        <tr><td>messages</td><td>[&quot;Mi router no prende&quot;]</td><td>—</td><td>igual</td></tr>
+        <tr><td>is_escalated</td><td>False</td><td>—</td><td>False</td></tr>
+        <tr><td>current_step</td><td>&quot;inicio&quot;</td><td>&quot;clasificado&quot;</td><td>&quot;clasificado&quot;</td></tr>
+      </table>
+      <p class="small" style="margin-top:1vh"><b>Tres ideas para quedarse:</b></p>
+      <ul class="small" style="padding-left:1.2em">
+        <li>El <b>estado</b> se declara una vez, en una clase.</li>
+        <li>Un <b>nodo</b> lee todo el estado pero devuelve <b>solo el cambio</b>.</li>
+        <li>El <b>reducer</b> decide si un campo se <b>suma</b> o se <b>reemplaza</b> (lo vemos en la próxima).</li>
+      </ul>
+    </div>
+  </div>
 </section>
 
 <!-- 6 · Reducers -->
