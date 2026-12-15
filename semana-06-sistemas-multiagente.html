@@ -142,7 +142,7 @@ pre code{background:none;color:inherit;padding:0}
 <button class="round theme" id="theme" title="Cambiar tema (T)">◐</button>
 <button class="round" id="prev" title="Anterior">←</button>
 <button class="btn-orange" id="next">Siguiente →</button>
-<div class="counter" id="counter">04 / 38</div>
+<div class="counter" id="counter">04 / 29</div>
 </div>
 <div class="bar" id="bar"></div>
 </header>
@@ -150,21 +150,21 @@ pre code{background:none;color:inherit;padding:0}
 <section class="slide cover" data-index="0">
 <div class="slide-inner"><div class="cover-copy"><p>Construimos una aplicación RAG multiagente con una ingesta documental capaz de interpretar PDFs, imágenes, gráficos y tablas.</p><div class="chips"><span>FastAPI</span><span>OpenAI</span><span>Pinecone</span><span>LangGraph</span></div></div>
 <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>04 / 38</span></div></div></section><section class="slide" data-index="1">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>01 / 35</span></div></div></section><section class="slide" data-index="1">
 <div class="slide-inner"><div class="eyebrow">01 · PROYECTO INTEGRADOR</div><h1>El desafío de hoy</h1><div class="accent"></div><ul class="big-list"><li>Crear un asistente que responda preguntas usando documentos propios y fuentes trazables.</li><li>Permitir la carga de PDF/TXT desde una interfaz web.</li><li>Transformar PDFs en Markdown enriquecido, conservando texto, fórmulas, tablas, gráficos e imágenes.</li><li>Generar chunks semánticos con metadatos suficientes para recuperar y reconstruir cada documento.</li><li>Generar embeddings, almacenar los vectores en Pinecone y responder mediante RAG.</li><li>Orquestar el trabajo con Supervisor, Retriever, Analyst y Validator mediante LangGraph.</li></ul>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>05 / 38</span></div></div></section><section class="slide" data-index="2">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>02 / 35</span></div></div></section><section class="slide" data-index="2">
 <div class="slide-inner"><div class="eyebrow">02 · QUÉ VERÁ EL USUARIO</div><h1>Dos experiencias, un mismo sistema</h1><div class="accent"></div><div class="columns"><article class="card"><h2>CHAT DE CONSULTAS</h2><ul><li>Recibe una pregunta en lenguaje natural.</li><li>Busca chunks semánticos en Pinecone.</li><li>Construye una respuesta basada en evidencia.</li><li>Muestra fuentes, páginas y documento de origen.</li></ul></article><article class="card"><h2>GESTIÓN DE DOCUMENTAL</h2><ul><li>Recibe PDF/TXT y valida el archivo.</li><li>Si el PDF supera 3 páginas, lo divide con iLovePDF en fragmentos de hasta 3 páginas.</li><li>Convierte cada fragmento a Markdown enriquecido con OpenAI.</li><li>Consolida el Markdown y genera chunks semánticos para indexar.</li></ul></article></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>06 / 38</span></div></div></section><section class="slide" data-index="3">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>03 / 35</span></div></div></section><section class="slide" data-index="3">
 <div class="slide-inner"><div class="eyebrow">03 · VISTA GENERAL</div><h1>Arquitectura objetivo</h1><div class="accent"></div><div class="architecture"><div class="arch-node">Frontend web · HTML / CSS / JS</div><div class="arch-node">FastAPI · API + orquestación</div><div class="arch-node">iLovePDF · Split PDF</div><div class="arch-node">OpenAI · Visión + Markdown + chunks</div><div class="arch-node">Pinecone · Vector DB</div></div><div class="agent-flow">PDF → Split (si &gt;3 páginas) → Markdown visual → Consolidación → Chunks semánticos → Embeddings → Pinecone</div><p class="note">El frontend no se conecta directamente con iLovePDF, OpenAI ni Pinecone: FastAPI coordina los servicios.</p>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>07 / 38</span></div></div></section><section class="slide" data-index="4">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>04 / 35</span></div></div></section><section class="slide" data-index="4">
 <div class="slide-inner"><div class="eyebrow">04 · INGESTA Y CONSULTA</div><h1>Dos flujos que se conectan</h1><div class="accent"></div><ul class="big-list"><li>AUTENTICACIÓN: login local → JWT en cookie HttpOnly → autorización por rol en cada endpoint.</li><li>INGESTA PDF: archivo → validación → conteo de páginas → split con iLovePDF si supera 3 páginas.</li><li>INTERPRETACIÓN: cada fragmento → OpenAI con capacidad visual → Markdown fiel al original, incluyendo descripción de gráficos e imágenes.</li><li>CONSOLIDACIÓN: unir fragmentos en orden → validar páginas → guardar un único documento Markdown y sus metadatos.</li><li>CHUNKING: enviar el Markdown consolidado a otra llamada de OpenAI para proponer límites y títulos semánticos en JSON estructurado.</li><li>INDEXACIÓN: validar JSON → embeddings → upsert idempotente en Pinecone.</li><li>CONSULTA: pregunta → embedding → búsqueda vectorial → contexto → agentes → respuesta + fuentes.</li><li>El Markdown completo es el documento canónico; Pinecone sirve para recuperar fragmentos y reconstruir el orden.</li><li>PERMISOS: editor administra documentos; lector consulta chat, documentos y fuentes.</li></ul>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>08 / 38</span></div></div></section><section class="slide" data-index="5">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>05 / 35</span></div></div></section><section class="slide" data-index="5">
 <div class="slide-inner"><div class="eyebrow">05 · DECISIONES DEL PROYECTO</div><h1>Stack técnico y responsabilidades</h1><div class="accent"></div><div class="columns"><article class="card"><h2>BACKEND Y ORQUESTACIÓN</h2><ul><li>Python 3.12 + FastAPI: endpoints y servidor web.</li><li>Pydantic Settings: configuración y variables de entorno.</li><li>OpenAI: modelo de lenguaje y embeddings.</li><li>LangChain: integración de componentes LLM/RAG.</li><li>LangGraph: estado, nodos y rutas multiagente.</li><li>iLovePDF API: división de PDFs extensos en fragmentos de hasta 3 páginas.</li><li>JWT + Argon2id/bcrypt: sesión y contraseñas almacenadas como hashes.</li><li>Autorización local: dos cuentas configuradas por entorno (editor/lector), sin registro.</li></ul></article><article class="card"><h2>DATOS Y FRONTEND</h2><ul><li>Pinecone Serverless: almacenamiento y búsqueda vectorial.</li><li>Índice de 1536 dimensiones para text-embedding-3-small.</li><li>Namespace: documentos.</li><li>HTML + CSS + JavaScript: chat y carga de archivos.</li><li>FastAPI sirve también los archivos estáticos.</li><li>Almacenamiento de archivos: PDF original, Markdown consolidado, fragmentos y JSON de chunks.</li></ul></article></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>09 / 38</span></div></div></section><section class="slide" data-index="6">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>06 / 35</span></div></div></section><section class="slide" data-index="6">
 <div class="slide-inner"><div class="eyebrow">06 · PREPARACIÓN</div><h1>Antes de empezar: reglas del proyecto</h1><div class="accent"></div><ul class="big-list"><li>Credenciales en variables de entorno; nunca en el código, frontend ni prompts compartidos.</li><li>Usar el mismo modelo de embeddings al indexar y al consultar.</li><li>Configurar dimensión 1536 en Pinecone para text-embedding-3-small.</li><li>Cada documento y chunk necesita identificadores estables para evitar duplicados.</li><li>No afirmar que algo funciona si no se ejecutó: cada etapa termina con pruebas observables.</li></ul>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>10 / 38</span></div></div></section><section class="slide" data-index="7">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>07 / 35</span></div></div></section><section class="slide" data-index="7">
 <div class="slide-inner"><div class="eyebrow">07 · MÉTODO DE CONSTRUCCIÓN</div><h1>Cómo vamos a trabajar con IA</h1><div class="accent"></div><ul class="big-list"><li>No vamos a pedir “haceme toda la aplicación” en un solo prompt.</li><li>Construimos por fases: especificar → implementar → ejecutar → revisar → aprobar.</li><li>Cada prompt limita el alcance y pide archivos concretos, criterios de aceptación y pruebas.</li><li>Si una fase falla, corregimos esa fase antes de avanzar.</li><li>El código lo genera el asistente; la responsabilidad de verificar la solución sigue siendo nuestra.</li></ul>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>11 / 38</span></div></div></section><section class="slide" data-index="8">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>08 / 35</span></div></div></section><section class="slide" data-index="8">
 <div class="slide-inner"><div class="eyebrow">FASE 1 · ARQUITECTURA</div><h1>Prompt 1 · Diseñar antes de programar</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Convertimos la idea en un diseño verificable. El asistente debe explicitar componentes, contratos y decisiones antes de generar archivos.</p><h3 class="check">CHECKPOINT</h3><p>Aprobamos arquitectura, estructura, endpoints y flujos. No seguimos si hay responsabilidades duplicadas o pasos sin definir.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(8)">⧉ Copiar prompt</button></div><pre id="prompt-8">Actuá como arquitecto de software senior especializado en aplicaciones RAG, autenticación segura y sistemas multiagente.
@@ -196,7 +196,7 @@ En esta etapa NO escribas código. Entregá:
 - riesgos técnicos y decisiones pendientes.
 
 No inventes credenciales ni contraseñas. Las credenciales deben existir únicamente en el entorno local del servidor. Marcá explícitamente cualquier supuesto.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>10 / 38</span></div></div></section><section class="slide" data-index="12">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>09 / 35</span></div></div></section><section class="slide" data-index="12">
 <div class="slide-inner"><div class="eyebrow">ARQUITECTURA MULTIAGENTE · CONCEPTO</div><h1>¿Por qué dividir el trabajo entre agentes?</h1><div class="accent"></div>
 <p>Un agente es un componente de IA configurado para cumplir una responsabilidad concreta. En vez de pedirle a un único agente que busque, analice, redacte y controle todo, organizamos el trabajo en etapas especializadas.</p>
 <div class="columns">
@@ -205,7 +205,7 @@ No inventes credenciales ni contraseñas. Las credenciales deben existir únicam
 </div>
 <div class="agent-flow">Supervisor → especialistas → validación → respuesta</div>
 <p class="note">No implica necesariamente usar cuatro modelos diferentes: podemos reutilizar el mismo modelo con distintos roles, instrucciones y herramientas.</p>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>11 / 38</span></div></div></section><section class="slide" data-index="13">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>10 / 35</span></div></div></section><section class="slide" data-index="13">
 <div class="slide-inner"><div class="eyebrow">ARQUITECTURA MULTIAGENTE · RESPONSABILIDADES</div><h1>Cuatro roles, cuatro responsabilidades</h1><div class="accent"></div>
 <div class="columns">
 <div class="card"><h2>01 · Supervisor</h2><p><b>Coordina.</b> Recibe la consulta, interpreta qué se necesita, decide qué agente debe actuar y organiza el recorrido. No reemplaza el trabajo especializado.</p><p class="note">Pregunta que resuelve: ¿qué paso corresponde ahora?</p></div>
@@ -213,22 +213,22 @@ No inventes credenciales ni contraseñas. Las credenciales deben existir únicam
 <div class="card"><h2>03 · Analyst</h2><p><b>Analiza.</b> Interpreta los fragmentos recuperados, relaciona conceptos y redacta una respuesta basada en la evidencia disponible.</p><p class="note">Pregunta que resuelve: ¿qué significa la información encontrada?</p></div>
 <div class="card"><h2>04 · Validator</h2><p><b>Controla.</b> Comprueba que la respuesta esté respaldada por las fuentes, detecta contradicciones o afirmaciones sin evidencia y puede pedir una revisión.</p><p class="note">Pregunta que resuelve: ¿podemos confiar en esta respuesta?</p></div>
 </div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>12 / 38</span></div></div></section><section class="slide" data-index="14">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>11 / 35</span></div></div></section><section class="slide" data-index="14">
 <div class="slide-inner"><div class="eyebrow">ARQUITECTURA MULTIAGENTE · EJEMPLO</div><h1>Del mensaje del estudiante a una respuesta fundamentada</h1><div class="accent"></div>
 <div class="question">«¿Qué diferencia existe entre una red neuronal y un árbol de decisión según el material de la cursada?»</div>
 <div class="architecture">
-<div class="arch-node">Usuario<br><small>Hace la pregunta</small></div>
-<div class="arch-node">Supervisor<br><small>Define el recorrido</small></div>
-<div class="arch-node">Retriever<br><small>Busca en Pinecone</small></div>
-<div class="arch-node">Analyst<br><small>Compara y redacta</small></div>
-<div class="arch-node">Validator<br><small>Verifica las fuentes</small></div>
+<div class="arch-node">Usuario<br/><small>Hace la pregunta</small></div>
+<div class="arch-node">Supervisor<br/><small>Define el recorrido</small></div>
+<div class="arch-node">Retriever<br/><small>Busca en Pinecone</small></div>
+<div class="arch-node">Analyst<br/><small>Compara y redacta</small></div>
+<div class="arch-node">Validator<br/><small>Verifica las fuentes</small></div>
 </div>
 <div class="columns">
 <div class="card"><h2>Si la respuesta está respaldada</h2><p>El Validator aprueba el resultado y el sistema devuelve la explicación junto con las fuentes utilizadas.</p></div>
 <div class="card"><h2>Si encuentra un problema</h2><p>Puede devolver observaciones para que el Analyst revise la respuesta. Si la bibliografía no contiene información suficiente, el sistema debe reconocerlo en lugar de inventar.</p></div>
 </div>
 <p class="note">LangGraph permite representar este proceso como un grafo: nodos para las tareas y transiciones para decidir qué sucede después.</p>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>13 / 38</span></div></div></section><section class="slide" data-index="15">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>12 / 35</span></div></div></section><section class="slide" data-index="15">
 <div class="slide-inner"><div class="eyebrow">FASE 2 · BACKEND BASE</div><h1>Prompt 2 · Crear el esqueleto FastAPI</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Preparamos una base ordenada y ejecutable. Separar responsabilidades evita concentrar todo en un único archivo.</p>
 <div class="structure-callout"><div class="bubble-title">¿Para qué sirve cada carpeta?</div>
@@ -255,7 +255,7 @@ Requisitos:
 
 No implementes todavía OpenAI, Pinecone, RAG ni agentes.
 Antes de terminar: mostrà el árbol de archivos, explicá instalación y ejecución, probá /health y la ruta del frontend. No declares una prueba exitosa si no la ejecutaste.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>13 / 38</span></div></div></section><section class="slide" data-index="13"><div class="slide-inner"><div class="eyebrow">FASE 2B · SEGURIDAD Y ACCESOS</div><h1>Prompt 2B · Autenticación y autorización JWT</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Protegemos la aplicación con dos cuentas locales definidas en el entorno: editor y lector. JWT identifica la sesión y el backend aplica los permisos en cada endpoint. No hay registro.</p><h3 class="check">CHECKPOINT</h3><p>Editor puede administrar documentos; lector solo consulta. Sin token hay 401, con rol insuficiente hay 403. Las contraseñas se configuran como hashes seguros en .env.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(25)">⧉ Copiar prompt</button></div><pre id="prompt-25">Implementá autenticación y autorización local para AI Knowledge Assistant usando JWT. Integrala en la arquitectura FastAPI existente sin alterar ni romper las funcionalidades ya implementadas.
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>13 / 35</span></div></div></section><section class="slide" data-index="13"><div class="slide-inner"><div class="eyebrow">FASE 2B · SEGURIDAD Y ACCESOS</div><h1>Prompt 2B · Autenticación y autorización JWT</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Protegemos la aplicación con dos cuentas locales definidas en el entorno: editor y lector. JWT identifica la sesión y el backend aplica los permisos en cada endpoint. No hay registro.</p><h3 class="check">CHECKPOINT</h3><p>Editor puede administrar documentos; lector solo consulta. Sin token hay 401, con rol insuficiente hay 403. Las contraseñas se configuran como hashes seguros en .env.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(25)">⧉ Copiar prompt</button></div><pre id="prompt-25">Implementá autenticación y autorización local para AI Knowledge Assistant usando JWT. Integrala en la arquitectura FastAPI existente sin alterar ni romper las funcionalidades ya implementadas.
 
 REQUISITO CENTRAL
 No debe existir registro ni creación de usuarios desde la aplicación. Deben existir exactamente dos cuentas locales, definidas exclusivamente mediante variables de entorno:
@@ -320,7 +320,7 @@ SEGURIDAD Y PRUEBAS
 - Comprobar que no existe endpoint de registro ni creación de usuarios.
 - Verificar que todos los endpoints privados estén protegidos, incluidos los agregados en etapas futuras.
 
-Antes de modificar, inspeccioná la estructura actual y proponé los archivos que vas a tocar. Después implementá únicamente esta etapa, ejecutá pruebas automatizadas y manuales, explicá cómo configurar las variables de entorno y cómo iniciar sesión con ambas cuentas. No afirmes que una prueba pasó si no la ejecutaste.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>14 / 38</span></div></div></section><section class="slide" data-index="14">
+Antes de modificar, inspeccioná la estructura actual y proponé los archivos que vas a tocar. Después implementá únicamente esta etapa, ejecutá pruebas automatizadas y manuales, explicá cómo configurar las variables de entorno y cómo iniciar sesión con ambas cuentas. No afirmes que una prueba pasó si no la ejecutaste.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>14 / 35</span></div></div></section><section class="slide" data-index="14">
 <div class="slide-inner"><div class="eyebrow">FASE 3 · OPENAI</div><h1>Prompt 3 · Conectar el LLM</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Aislamos la comunicación con el proveedor. El endpoint recibe una pregunta y devuelve una respuesta, todavía sin consultar documentos.</p><h3 class="check">CHECKPOINT</h3><p>POST /api/chat funciona, valida entradas y maneja errores sin filtrar secretos.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(10)">⧉ Copiar prompt</button></div><pre id="prompt-10">Implementá el servicio de OpenAI y el primer endpoint de chat dentro de la arquitectura existente.
@@ -337,7 +337,7 @@ Requisitos:
 
 En esta etapa el chat todavía NO consulta Pinecone.
 Agregá pruebas con dependencias simuladas y una prueba de integración opcional si hay credenciales configuradas. Explicá archivos modificados y cómo verificar el endpoint.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>15 / 38</span></div></div></section><section class="slide" data-index="15">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>15 / 35</span></div></div></section><section class="slide" data-index="15">
 <div class="slide-inner"><div class="eyebrow">FASE 4 · DOCUMENTOS</div><h1>Prompt 4 · Ingesta y chunking</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Creamos un servicio de ingesta que coordina el procesamiento documental y controla el estado de cada etapa. No mezclamos la lógica de PDF con los routers ni con el RAG.</p><h3 class="check">CHECKPOINT</h3><p>El endpoint recibe archivos, registra el documento y ejecuta el flujo correcto. Los documentos cortos no pasan por iLovePDF; los largos se dividen en bloques de hasta 3 páginas.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(11)">⧉ Copiar prompt</button></div><pre id="prompt-11">Implementá el servicio de ingesta documental como un módulo independiente dentro de la arquitectura aprobada. En esta etapa diseñá e implementá únicamente la orquestación del pipeline y sus contratos; las etapas especializadas se desarrollarán en los siguientes prompts.
@@ -362,7 +362,7 @@ Contratos:
 - Definí estados, eventos, errores y respuestas de API.
 
 No escribas código todavía para las etapas iLovePDF, visión, consolidación ni chunking: prepará sus interfaces para implementarlas en los siguientes pasos. Mostrá el flujo, los contratos y los criterios de aceptación.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>16 / 38</span></div></div></section><section class="slide" data-index="16"><div class="slide-inner"><div class="eyebrow">FASE 4B · DIVISIÓN PDF</div><h1>Prompt 4B · Dividir con iLovePDF</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Conectamos iLovePDF para separar PDFs de más de 3 páginas en fragmentos consecutivos de hasta 3 páginas, conservando la numeración original.</p><h3 class="check">CHECKPOINT</h3><p>Un PDF de 10 páginas produce cuatro fragmentos: 1–3, 4–6, 7–9 y 10. Un PDF de hasta 3 páginas no llama a iLovePDF.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(21)">⧉ Copiar prompt</button></div><pre id="prompt-21">Implementá la integración con iLovePDF API para dividir documentos PDF extensos.
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>16 / 35</span></div></div></section><section class="slide" data-index="16"><div class="slide-inner"><div class="eyebrow">FASE 4B · DIVISIÓN PDF</div><h1>Prompt 4B · Dividir con iLovePDF</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Conectamos iLovePDF para separar PDFs de más de 3 páginas en fragmentos consecutivos de hasta 3 páginas, conservando la numeración original.</p><h3 class="check">CHECKPOINT</h3><p>Un PDF de 10 páginas produce cuatro fragmentos: 1–3, 4–6, 7–9 y 10. Un PDF de hasta 3 páginas no llama a iLovePDF.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(21)">⧉ Copiar prompt</button></div><pre id="prompt-21">Implementá la integración con iLovePDF API para dividir documentos PDF extensos.
 
 Comportamiento requerido:
 - Leer las credenciales desde variables de entorno/configuración segura. Nunca incluir secretos en el código, frontend, logs ni respuestas.
@@ -380,7 +380,7 @@ Pruebas:
 - Verificar rangos, orden, cantidad de fragmentos y páginas cubiertas exactamente una vez.
 - Simular errores de autenticación, timeout, descarga incompleta y respuesta inesperada.
 
-Antes de implementar, resumí el contrato de iLovePDF que vas a utilizar y cualquier limitación detectada. No inventes endpoints ni parámetros. Después implementá la integración y ejecutá las pruebas.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>17 / 38</span></div></div></section><section class="slide" data-index="17"><div class="slide-inner"><div class="eyebrow">FASE 4C · VISIÓN A MARKDOWN</div><h1>Prompt 4C · Interpretar texto e imágenes</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Cada fragmento se envía a OpenAI con las páginas renderizadas y el texto auxiliar. La salida es Markdown fiel, con descripciones útiles de gráficos, imágenes y esquemas.</p><h3 class="check">CHECKPOINT</h3><p>Cada página está representada, las fórmulas y tablas se conservan, y las descripciones visuales no inventan información.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(22)">⧉ Copiar prompt</button></div><pre id="prompt-22">Implementá la conversión de cada fragmento PDF a Markdown enriquecido mediante una llamada independiente a OpenAI.
+Antes de implementar, resumí el contrato de iLovePDF que vas a utilizar y cualquier limitación detectada. No inventes endpoints ni parámetros. Después implementá la integración y ejecutá las pruebas.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>17 / 35</span></div></div></section><section class="slide" data-index="17"><div class="slide-inner"><div class="eyebrow">FASE 4C · VISIÓN A MARKDOWN</div><h1>Prompt 4C · Interpretar texto e imágenes</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Cada fragmento se envía a OpenAI con las páginas renderizadas y el texto auxiliar. La salida es Markdown fiel, con descripciones útiles de gráficos, imágenes y esquemas.</p><h3 class="check">CHECKPOINT</h3><p>Cada página está representada, las fórmulas y tablas se conservan, y las descripciones visuales no inventan información.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(22)">⧉ Copiar prompt</button></div><pre id="prompt-22">Implementá la conversión de cada fragmento PDF a Markdown enriquecido mediante una llamada independiente a OpenAI.
 
 Objetivo:
 Convertir cada fragmento en contenido fiel, estructurado y útil para una base de conocimiento RAG. El modelo debe interpretar tanto el texto como los elementos visuales.
@@ -410,7 +410,7 @@ Pruebas:
 - Página con texto, tabla, fórmula, imagen, gráfico y esquema.
 - Verificar que cada página esté representada y que no se altere el orden.
 - Simular respuesta vacía, incompleta, ilegible y error de OpenAI.
-No avances a la consolidación ni al chunking en esta etapa.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>18 / 38</span></div></div></section><section class="slide" data-index="18"><div class="slide-inner"><div class="eyebrow">FASE 4D · CONSOLIDACIÓN</div><h1>Prompt 4D · Unificar el Markdown</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Unimos los resultados parciales en un documento Markdown canónico. El orden de páginas, la trazabilidad y los archivos originales quedan preservados.</p><h3 class="check">CHECKPOINT</h3><p>El documento final cubre todas las páginas una sola vez y puede reconstruirse a partir de los fragmentos guardados.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(23)">⧉ Copiar prompt</button></div><pre id="prompt-23">Implementá la consolidación de los Markdown de todos los fragmentos en un único documento canónico.
+No avances a la consolidación ni al chunking en esta etapa.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>18 / 35</span></div></div></section><section class="slide" data-index="18"><div class="slide-inner"><div class="eyebrow">FASE 4D · CONSOLIDACIÓN</div><h1>Prompt 4D · Unificar el Markdown</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Unimos los resultados parciales en un documento Markdown canónico. El orden de páginas, la trazabilidad y los archivos originales quedan preservados.</p><h3 class="check">CHECKPOINT</h3><p>El documento final cubre todas las páginas una sola vez y puede reconstruirse a partir de los fragmentos guardados.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(23)">⧉ Copiar prompt</button></div><pre id="prompt-23">Implementá la consolidación de los Markdown de todos los fragmentos en un único documento canónico.
 
 Requisitos:
 - Esperar a que todos los fragmentos estén en estado completado.
@@ -436,7 +436,7 @@ Pruebas:
 - Fragmentos recibidos fuera de orden.
 - Fragmento faltante, duplicado o fallido.
 - Documento de una sola parte.
-- Reintento de consolidación sin duplicar contenido.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>19 / 38</span></div></div></section><section class="slide" data-index="19"><div class="slide-inner"><div class="eyebrow">FASE 4E · CHUNKING SEMÁNTICO</div><h1>Prompt 4E · Generar chunks semánticos en JSON</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Enviamos el Markdown completo a una segunda llamada de OpenAI. El modelo propone chunks semánticos y devuelve JSON estructurado, sin inventar identificadores ni fechas.</p><h3 class="check">CHECKPOINT</h3><p>El JSON valida, todos los chunks tienen páginas y orden trazables, y el documento puede reconstruirse concatenando los chunks por índice.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(24)">⧉ Copiar prompt</button></div><pre id="prompt-24">Implementá la segunda llamada a OpenAI: recibir el Markdown consolidado y devolver un objeto JSON estructurado con chunks semánticos listos para embeddings e indexación.
+- Reintento de consolidación sin duplicar contenido.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>19 / 35</span></div></div></section><section class="slide" data-index="19"><div class="slide-inner"><div class="eyebrow">FASE 4E · CHUNKING SEMÁNTICO</div><h1>Prompt 4E · Generar chunks semánticos en JSON</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Enviamos el Markdown completo a una segunda llamada de OpenAI. El modelo propone chunks semánticos y devuelve JSON estructurado, sin inventar identificadores ni fechas.</p><h3 class="check">CHECKPOINT</h3><p>El JSON valida, todos los chunks tienen páginas y orden trazables, y el documento puede reconstruirse concatenando los chunks por índice.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(24)">⧉ Copiar prompt</button></div><pre id="prompt-24">Implementá la segunda llamada a OpenAI: recibir el Markdown consolidado y devolver un objeto JSON estructurado con chunks semánticos listos para embeddings e indexación.
 
 Objetivo:
 Dividir el documento por unidades de significado, no por cortes arbitrarios de cantidad fija de tokens. Cada chunk debe ser suficientemente autónomo para responder consultas, pero conservar el contexto necesario.
@@ -505,7 +505,7 @@ Validaciones y pruebas:
 - Rechazar o corregir de forma controlada una salida incompleta o inválida antes de generar embeddings.
 - Probar documentos con tablas, fórmulas, gráficos descritos, secciones largas y fragmentos cortos.
 
-Implementá el prompt versionado, la llamada estructurada a OpenAI, los modelos Pydantic, las validaciones y las pruebas. Consultá la documentación vigente de OpenAI Structured Outputs y manejá explícitamente respuestas incompletas, rechazos y errores de API. No continúes a embeddings hasta superar las validaciones.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>20 / 38</span></div></div></section><section class="slide" data-index="20">
+Implementá el prompt versionado, la llamada estructurada a OpenAI, los modelos Pydantic, las validaciones y las pruebas. Consultá la documentación vigente de OpenAI Structured Outputs y manejá explícitamente respuestas incompletas, rechazos y errores de API. No continúes a embeddings hasta superar las validaciones.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>20 / 35</span></div></div></section><section class="slide" data-index="20">
 <div class="slide-inner"><div class="eyebrow">FASE 5 · BASE VECTORIAL</div><h1>Prompt 5 · Embeddings + Pinecone</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Convertimos chunks en vectores y los almacenamos. Pinecone permite recuperar fragmentos por similitud semántica y metadatos.</p><h3 class="check">CHECKPOINT</h3><p>La dimensión coincide (1536), los IDs son estables, los metadatos se conservan y la búsqueda devuelve fragmentos relevantes.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(12)">⧉ Copiar prompt</button></div><pre id="prompt-12">Conectá el pipeline de ingesta con OpenAI Embeddings y Pinecone Serverless.
@@ -528,7 +528,7 @@ Implementá:
 Usá el mismo modelo y dimensión en ingesta y consulta.
 Evitá duplicados al reingresar documentos: explicá cómo se construyen los IDs.
 Agregá pruebas de upsert y búsqueda; si no hay credenciales, usá mocks y dejalo explícito.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>21 / 38</span></div></div></section><section class="slide" data-index="21">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>21 / 35</span></div></div></section><section class="slide" data-index="21">
 <div class="slide-inner"><div class="eyebrow">FASE 6 · RETRIEVAL-AUGMENTED GENERATION</div><h1>Prompt 6 · Construir el RAG</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>RAG combina búsqueda documental y generación. El modelo debe responder con evidencia recuperada y reconocer sus límites.</p><h3 class="check">CHECKPOINT</h3><p>Una pregunta respondible devuelve fuentes reales. Una pregunta fuera de la documentación no produce una respuesta inventada.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(13)">⧉ Copiar prompt</button></div><pre id="prompt-13">Implementá el flujo RAG usando los servicios existentes.
@@ -551,7 +551,7 @@ Reglas:
 Definí respuesta Pydantic con answer, sources y evidence_status.
 Separá retrieval, armado de contexto y generación.
 Agregá pruebas para una pregunta respondible y otra sin evidencia.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>22 / 38</span></div></div></section><section class="slide" data-index="22">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>22 / 35</span></div></div></section><section class="slide" data-index="22">
 <div class="slide-inner"><div class="eyebrow">FASE 7 · FRONTEND</div><h1>Prompt 7 · Interfaz web completa</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Conectamos la experiencia del usuario con la API. El frontend nunca debe conocer credenciales ni hablar directamente con Pinecone.</p><h3 class="check">CHECKPOINT</h3><p>Desde el navegador se puede cargar un archivo y enviar una pregunta. La UI muestra errores reales, respuesta y fuentes.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(14)">⧉ Copiar prompt</button></div><pre id="prompt-14">Implementá el frontend funcional y conectalo con los endpoints reales.
@@ -578,7 +578,45 @@ Condiciones:
 - Si implementás streaming, debe ser real desde backend; si no, usar respuesta normal.
 
 Probá el recorrido completo desde el navegador y documentá resultados.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>23 / 38</span></div></div></section><section class="slide" data-index="23">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>23 / 35</span></div></div></section><section class="slide"><div class="slide-inner"><div class="eyebrow">TEORÍA · TOPOLOGÍAS MULTI-AGENTE</div><h1>Dos formas de organizar especialistas</h1><div class="accent"></div>
+<div class="columns">
+<article class="card"><h2>JERÁRQUICA · SUPERVISOR</h2>
+<ul><li>Un coordinador recibe la petición y la descompone.</li><li>Asigna cada subtarea al especialista adecuado.</li><li>Recibe resultados y construye una salida integrada.</li><li>Facilita el control, la trazabilidad y la depuración.</li></ul>
+<div class="agent-flow">Usuario → Supervisor → Workers → Supervisor</div>
+<p><b>Riesgo:</b> el supervisor puede convertirse en cuello de botella o punto único de fallo.</p>
+</article>
+<article class="card"><h2>COOPERATIVA · PEER-TO-PEER</h2>
+<ul><li>No existe un jefe central que asigne cada paso.</li><li>Los agentes reaccionan a mensajes o a un estado compartido.</li><li>La coordinación puede surgir mediante un pizarrón (Blackboard) o coreografía.</li><li>Es útil para exploración y tareas paralelas.</li></ul>
+<div class="agent-flow">Agente A ↔ Estado compartido ↔ Agente B</div>
+<p><b>Riesgo:</b> mayor complejidad de coordinación, depuración y control de ciclos.</p>
+</article>
+</div>
+<p class="note">La topología define quién coordina, cómo circula la información y quién decide el siguiente paso.</p>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>24 / 35</span></div></div></section><section class="slide"><div class="slide-inner"><div class="eyebrow">TEORÍA · CRITERIO DE DISEÑO</div><h1>¿Cuándo conviene cada topología?</h1><div class="accent"></div>
+<div class="columns">
+<article class="card"><h2>ELEGIR JERARQUÍA</h2>
+<ul><li>El flujo es determinista o semideterminista.</li><li>Necesitamos una validación final antes de responder.</li><li>Importan la seguridad, la trazabilidad y la auditoría.</li><li>Queremos incorporar especialistas sin conectarlos entre sí.</li></ul>
+<p><b>Ejemplo de esta clase:</b> Supervisor → Retriever → Analyst → Validator.</p>
+</article>
+<article class="card"><h2>ELEGIR COLABORACIÓN</h2>
+<ul><li>El problema es exploratorio y el recorrido no se conoce de antemano.</li><li>Varios agentes deben trabajar en paralelo.</li><li>Los agentes reaccionan a eventos o cambios de un estado compartido.</li><li>La coordinación central podría agregar demasiada latencia.</li></ul>
+<p><b>Ejemplo:</b> agentes de investigación, análisis y revisión que publican resultados en un espacio común.</p>
+</article>
+</div>
+<p class="note">No hay una topología universalmente mejor: elegimos la más simple que resuelva el problema con control, costo y latencia razonables.</p>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>25 / 35</span></div></div></section><section class="slide"><div class="slide-inner"><div class="eyebrow">TEORÍA · PATRÓN SUPERVISOR</div><h1>El Supervisor coordina; los especialistas ejecutan</h1><div class="accent"></div>
+<p>El Supervisor lee el estado actual, decide qué especialista debe intervenir y determina si el proceso puede finalizar o necesita otro paso.</p>
+<div class="agent-flow">START → Supervisor → Especialista → Supervisor → … → END</div>
+<div class="columns">
+<article class="card"><h2>RESPONSABILIDADES DEL SUPERVISOR</h2>
+<ul><li>Interpretar la solicitud y el progreso acumulado.</li><li>Elegir el próximo nodo mediante una decisión de ruteo.</li><li>Controlar si hay evidencia suficiente.</li><li>Decidir entre continuar, reintentar, cambiar de estrategia o terminar.</li></ul>
+</article>
+<article class="card"><h2>EN LANGGRAPH</h2>
+<ul><li>El Supervisor se implementa como un nodo.</li><li>Las aristas condicionales conectan su decisión con el siguiente nodo.</li><li>Los especialistas devuelven actualizaciones al estado.</li><li>Una ruta explícita conduce a END.</li></ul>
+</article>
+</div>
+<p class="note">Regla de diseño: el Supervisor no debe hacer el trabajo del Retriever o del Analyst. Su función es decidir y coordinar.</p>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>26 / 35</span></div></div></section><section class="slide" data-index="23">
 <div class="slide-inner"><div class="eyebrow">FASE 8 · LANGGRAPH</div><h1>Prompt 8 · Diseñar el equipo de agentes</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Pasamos de una cadena lineal a un flujo coordinado. Primero definimos responsabilidades, estado y rutas para evitar agentes redundantes.</p><h3 class="check">CHECKPOINT</h3><p>El grafo tiene entradas, salidas, rutas y límite de iteraciones definidos. Cada agente aporta una responsabilidad.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(15)">⧉ Copiar prompt</button></div><pre id="prompt-15">Diseñá, sin implementar todavía, un grafo jerárquico con LangGraph:
@@ -597,7 +635,19 @@ Definí:
 - formato final y trazabilidad.
 
 No escribas código todavía. Explicá por qué cada tarea necesita un agente y cuáles podrían ser funciones normales.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>24 / 38</span></div></div></section><section class="slide" data-index="24">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>27 / 35</span></div></div></section><section class="slide"><div class="slide-inner"><div class="eyebrow">TEORÍA · ESTADO COMPARTIDO</div><h1>El estado es el contrato de comunicación</h1><div class="accent"></div>
+<p>Los agentes no deberían depender de variables globales ni modificar cualquier dato a voluntad. El estado define qué información circula y qué parte puede actualizar cada nodo.</p>
+<div class="columns">
+<article class="card"><h2>ESTADO ESTRUCTURADO</h2>
+<ul><li>Definir campos y tipos con TypedDict o esquemas Pydantic.</li><li>Documentar qué nodo escribe cada campo.</li><li>Validar las salidas antes de incorporarlas al grafo.</li><li>Devolver solo las actualizaciones que corresponden al nodo.</li></ul>
+<div class="agent-flow">Researcher → researcher_output<br/>Reviewer → reviewer_output</div>
+</article>
+<article class="card"><h2>ASINCRONÍA Y CONSISTENCIA</h2>
+<ul><li>Las llamadas a LLM y APIs pueden tardar varios segundos.</li><li>asyncio permite esperar una respuesta sin bloquear todo el proceso.</li><li>Evitar estado mutable compartido y escrituras que se pisan.</li><li>El grafo ordena dependencias: un nodo espera los resultados que necesita.</li></ul>
+<p><b>Consistencia eventual:</b> durante un intervalo puede haber componentes con versiones recientes distintas del estado.</p>
+</article>
+</div>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>28 / 35</span></div></div></section><section class="slide" data-index="24">
 <div class="slide-inner"><div class="eyebrow">FASE 9 · ESTADO</div><h1>Prompt 9 · Definir el estado compartido</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>En LangGraph, el estado es el contexto común que conecta nodos. Un contrato claro evita sobrescrituras y dependencias ocultas.</p><h3 class="check">CHECKPOINT</h3><p>Podemos inspeccionar el estado antes y después de cada nodo. Los tipos y propietarios de los campos están claros.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(16)">⧉ Copiar prompt</button></div><pre id="prompt-16">Definí el estado compartido de LangGraph como un modelo tipado y documentado.
@@ -617,7 +667,7 @@ Para cada campo indicá tipo, quién lo crea/modifica, si se acumula o reemplaza
 Evitá guardar secretos o datos innecesarios.
 Asegurá que cada nodo actualice solamente los campos que le corresponden.
 No implementes todavía el grafo completo: entregá contrato y ejemplos de estado antes/después.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>25 / 38</span></div></div></section><section class="slide" data-index="25">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>29 / 35</span></div></div></section><section class="slide" data-index="25">
 <div class="slide-inner"><div class="eyebrow">FASE 10 · NODOS</div><h1>Prompt 10 · Implementar especialistas</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Implementamos cada especialista por separado. Reutilizamos servicios existentes y hacemos que cada nodo tenga un contrato testeable.</p><h3 class="check">CHECKPOINT</h3><p>Cada nodo se prueba aislado y actualiza solo sus campos. Validator detecta falta de evidencia.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(17)">⧉ Copiar prompt</button></div><pre id="prompt-17">Implementá los nodos especialistas usando el estado aprobado.
@@ -635,7 +685,14 @@ Condiciones:
 - Validator señala afirmaciones no respaldadas.
 
 Agregá pruebas unitarias por nodo con estados controlados y ejemplos de entrada/salida.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>26 / 38</span></div></div></section><section class="slide" data-index="26">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>30 / 35</span></div></div></section><section class="slide"><div class="slide-inner"><div class="eyebrow">TEORÍA · ERRORES Y BUENAS PRÁCTICAS</div><h1>Cuatro errores que debemos prevenir</h1><div class="accent"></div>
+<div class="columns">
+<article class="card"><h2>1 · SUPERVISOR TODÓLOGO</h2><p>Si coordina y además investiga, analiza y redacta, perdemos la especialización.</p><p><b>Mejor:</b> delegar la ejecución y reservarle las decisiones de flujo.</p></article>
+<article class="card"><h2>2 · SIN CONTRATOS</h2><p>Los nodos esperan campos distintos o devuelven estructuras incompatibles.</p><p><b>Mejor:</b> definir un estado tipado y validar entradas/salidas.</p></article>
+<article class="card"><h2>3 · BUCLE INFINITO</h2><p>Supervisor y agentes se piden correcciones sin una condición de parada.</p><p><b>Mejor:</b> límite de iteraciones, criterio de suficiencia y ruta a END.</p></article>
+<article class="card"><h2>4 · ESTADO COMPARTIDO MUTABLE</h2><p>Varios nodos pisan datos o modifican listas globales.</p><p><b>Mejor:</b> cada nodo devuelve solo sus campos y maneja excepciones.</p></article>
+</div>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>31 / 35</span></div></div></section><section class="slide" data-index="26">
 <div class="slide-inner"><div class="eyebrow">FASE 11 · ORQUESTACIÓN</div><h1>Prompt 11 · Supervisor y grafo</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>El Supervisor coordina el trabajo y toma decisiones de enrutamiento. LangGraph ejecuta los nodos y conserva el estado.</p><h3 class="check">CHECKPOINT</h3><p>Se verifican todas las rutas. El grafo siempre termina y devuelve respuesta estructurada.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(18)">⧉ Copiar prompt</button></div><pre id="prompt-18">Implementá el Supervisor y conectá el grafo completo con LangGraph.
@@ -658,7 +715,18 @@ Requisitos:
 
 No permitas ciclos infinitos.
 Probá ruta normal, recuperación adicional, abstención y error de nodo.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>27 / 38</span></div></div></section><section class="slide" data-index="27">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>32 / 35</span></div></div></section><section class="slide"><div class="slide-inner"><div class="eyebrow">GUÍA DE TRABAJO · PARA CONTINUAR EN CASA</div><h1>Cómo aplicar los prompts sin perder el control</h1><div class="accent"></div>
+<div class="columns">
+<article class="card"><h2>EN CADA PROMPT</h2>
+<ul><li>Ubicá el prompt en la fase correspondiente del proyecto.</li><li>Copialo completo en el asistente que trabaja sobre tu repositorio.</li><li>Pedí que inspeccione primero los archivos existentes.</li><li>Revisá qué archivos modificó y por qué.</li><li>Ejecutá las pruebas indicadas antes de avanzar.</li></ul>
+</article>
+<article class="card"><h2>NO AVANCES SI…</h2>
+<ul><li>La arquitectura o el contrato no están claros.</li><li>El asistente inventa archivos o afirma pruebas no ejecutadas.</li><li>Hay errores de importación o tests fallidos.</li><li>El siguiente prompt depende de una etapa que todavía no funciona.</li></ul>
+</article>
+</div>
+<div class="agent-flow">Copiar → Aplicar → Inspeccionar cambios → Ejecutar → Corregir → Recién entonces continuar</div>
+<p class="note">La meta es que puedas reproducir el proceso en casa, entendiendo cada decisión y no simplemente acumulando código generado.</p>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>33 / 35</span></div></div></section><section class="slide" data-index="27">
 <div class="slide-inner"><div class="eyebrow">FASE 12 · PERSISTENCIA</div><h1>Prompt 12 · Checkpoint y continuidad</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Un checkpointer permite guardar y recuperar el estado del grafo. No es lo mismo que la base vectorial ni el historial del chat.</p><h3 class="check">CHECKPOINT</h3><p>Una conversación continúa su estado y otra permanece aislada. Se entiende qué persiste y qué no.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(19)">⧉ Copiar prompt</button></div><pre id="prompt-19">Agregá persistencia del estado con un checkpointer de LangGraph adecuado para desarrollo local (por ejemplo SQLite).
@@ -679,7 +747,7 @@ Explicá la diferencia entre:
 
 No guardes API keys ni secretos.
 Probá continuidad de un thread y aislamiento entre dos threads.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>28 / 38</span></div></div></section><section class="slide" data-index="28">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>34 / 35</span></div></div></section><section class="slide" data-index="28">
 <div class="slide-inner"><div class="eyebrow">FASE 13 · VALIDACIÓN</div><h1>Prompt 13 · Auditoría y pruebas</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Cerramos con evidencia. Una aplicación no está terminada porque el código exista: debe superar pruebas reproducibles.</p><h3 class="check">CHECKPOINT</h3><p>Matriz de pruebas con PASS/FAIL/BLOCKED y evidencia. Los bloqueos externos quedan identificados.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(20)">⧉ Copiar prompt</button></div><pre id="prompt-20">Realizá una revisión integral del proyecto. No agregues funcionalidades antes de auditar.
@@ -700,34 +768,16 @@ Verificá:
 Ejecutá pruebas automatizadas y pruebas de integración cuando haya credenciales.
 Entregá matriz: requisito, prueba, resultado (PASS/FAIL/BLOCKED), evidencia y acción pendiente.
 No marques PASS si no ejecutaste la prueba. Priorizá fallas críticas y proponé correcciones pequeñas.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>29 / 38</span></div></div></section><section class="slide" data-index="29">
-<div class="slide-inner"><div class="eyebrow">08 · CONTROL DE CALIDAD</div><h1>Mapa de checkpoints</h1><div class="accent"></div><ul class="big-list"><li>CP1 · Arquitectura aprobada: módulos, endpoints y flujos claros.</li><li>CP2 · Backend base: servidor, health check y frontend estático.</li><li>CP3 · OpenAI: chat básico con validación y errores.</li><li>CP4 · Ingesta: PDF/TXT, validación y conteo de páginas.</li><li>CP4B · iLovePDF: split correcto solo para PDFs de más de 3 páginas.</li><li>CP4C · Visión: fragmentos convertidos a Markdown con imágenes y gráficos descritos.</li><li>CP4D · Consolidación: Markdown único, completo y trazable.</li><li>CP4E · Chunking semántico: JSON validado, versionado y reconstruible.</li><li>CP5 · Pinecone: embeddings, upsert idempotente y búsqueda.</li><li>CP6 · RAG: respuesta fundamentada + fuentes + abstención.</li><li>CP7 · Frontend: carga y chat conectados a endpoints reales.</li><li>CP8–CP12 · Multiagente: estado, nodos, Supervisor, rutas y checkpoint.</li><li>CP13 · QA: pruebas con evidencia y pendientes.</li></ul>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>30 / 38</span></div></div></section><section class="slide" data-index="30">
-<div class="slide-inner"><div class="eyebrow">09 · INTEGRACIÓN CONCEPTUAL</div><h1>Conceptos que tienen que quedar claros</h1><div class="accent"></div><div class="columns"><article class="card"><h2>RAG Y BASE VECTORIAL</h2><ul><li>Embedding: representación numérica del contenido.</li><li>Chunk: fragmento de texto recuperable como contexto.</li><li>Metadata: procedencia y atributos del fragmento.</li><li>Namespace: partición lógica dentro del índice.</li><li>RAG: recuperar primero, generar después.</li></ul></article><article class="card"><h2>LANGGRAPH Y AGENTES</h2><ul><li>State: información compartida entre nodos.</li><li>Node: unidad de trabajo del grafo.</li><li>Edge: transición entre nodos.</li><li>Conditional edge: ruta según el estado.</li><li>Checkpointer: persistencia del estado por thread.</li></ul></article></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>31 / 38</span></div></div></section><section class="slide" data-index="31">
-<div class="slide-inner"><div class="eyebrow">10 · DEMOSTRACIÓN</div><h1>Demo final: recorrido de punta a punta</h1><div class="accent"></div><ul class="big-list"><li>1. Cargar un PDF de prueba de más de 3 páginas.</li><li>2. Verificar el conteo de páginas y la división en bloques de hasta 3 páginas.</li><li>3. Comprobar que cada fragmento conserva sus páginas originales.</li><li>4. Revisar el Markdown de cada fragmento: texto, tablas, fórmulas, gráficos e imágenes descritas.</li><li>5. Comprobar que document.md reúne todos los fragmentos en el orden correcto.</li><li>6. Revisar el JSON de chunks semánticos, los índices y los metadatos.</li><li>7. Reconstruir el Markdown ordenando los chunks por chunk_index.</li><li>8. Confirmar embeddings y upsert en Pinecone.</li><li>9. Hacer una pregunta respondible y revisar fragmentos, respuesta y fuentes.</li><li>10. Hacer una pregunta sin evidencia y comprobar la abstención.</li><li>Antes de comenzar, iniciar sesión como editor y comprobar que puede cargar un documento.</li><li>Cerrar sesión e ingresar como lector: verificar que puede consultar el chat y abrir fuentes, pero no modificar documentos.</li><li>Intentar llamar directamente a una ruta de escritura como lector y comprobar que el backend responde 403.</li><li>Probar una ruta privada sin token y comprobar 401; verificar también logout y expiración de sesión.</li></ul>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>32 / 38</span></div></div></section><section class="slide" data-index="32">
-<div class="slide-inner"><div class="eyebrow">11 · QUÉ PUEDE SALIR MAL</div><h1>Casos de prueba para el aula</h1><div class="accent"></div><div class="columns"><article class="card"><h2>CASOS FUNCIONALES</h2><ul><li>PDF con texto seleccionable.</li><li>TXT corto y TXT vacío.</li><li>PDF escaneado sin OCR: ¿qué informa el sistema?</li><li>Documento repetido: ¿duplica vectores?</li><li>Pregunta respondible y pregunta sin evidencia.</li></ul></article><article class="card"><h2>CASOS DE ROBUSTEZ</h2><ul><li>Extensión no permitida.</li><li>Archivo demasiado grande o corrupto.</li><li>Falla temporal del proveedor.</li><li>Dos conversaciones simultáneas.</li><li>Agente con salida inválida o error.</li></ul></article></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>33 / 38</span></div></div></section><section class="slide" data-index="33">
-<div class="slide-inner"><div class="eyebrow">12 · RESULTADO DEL PROYECTO</div><h1>Entrega esperada de los estudiantes</h1><div class="accent"></div><ul class="big-list"><li>Aplicación web con módulo de chat y módulo de carga de documentos.</li><li>Backend FastAPI modular y configuración segura.</li><li>Pipeline de ingesta PDF/TXT con chunking y metadatos.</li><li>Embeddings OpenAI y almacenamiento/búsqueda en Pinecone.</li><li>RAG con fuentes verificables y respuesta de abstención.</li><li>Grafo LangGraph con Supervisor y agentes Retriever, Analyst y Validator.</li><li>Estado compartido, rutas condicionales, límite de iteraciones y checkpointer.</li><li>Pruebas automatizadas y README con instrucciones de ejecución.</li></ul>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>34 / 38</span></div></div></section><section class="slide" data-index="34">
-<div class="slide-inner"><div class="eyebrow">13 · EVALUACIÓN</div><h1>Criterios de evaluación sugeridos</h1><div class="accent"></div><div class="columns"><article class="card"><h2>CALIDAD TÉCNICA · 85%</h2><ul><li>Arquitectura e integración: 25%.</li><li>Ingesta, embeddings y RAG: 30%.</li><li>Multiagente, estado y orquestación: 30%.</li></ul></article><article class="card"><h2>CALIDAD DE ENTREGA · 15%</h2><ul><li>Pruebas reproducibles y manejo de errores.</li><li>Fuentes trazables y abstención correcta.</li><li>Demostración clara y documentación.</li><li>Explicar decisiones, no solo mostrar código.</li></ul></article></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>35 / 38</span></div></div></section><section class="slide" data-index="35">
-<div class="slide-inner"><div class="eyebrow">14 · PLAN DE 3 H 30 MIN</div><h1>Organización sugerida de la clase</h1><div class="accent"></div><ul class="big-list"><li>15 min · Presentación del desafío y arquitectura.</li><li>20 min · FastAPI, estructura y configuración.</li><li>20 min · Servicio OpenAI y endpoint inicial.</li><li>30 min · Ingesta, extracción y chunking.</li><li>30 min · Embeddings, Pinecone y recuperación.</li><li>25 min · Frontend conectado a la API.</li><li>20 min · Diseño de agentes, estado y grafo.</li><li>35 min · Implementación del Supervisor y especialistas.</li><li>15 min · Pruebas, demo y cierre.</li></ul>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>36 / 38</span></div></div></section><section class="slide" data-index="36">
-<div class="slide-inner"><div class="eyebrow">15 · CHECKLIST DEL INSTRUCTOR</div><h1>Preparación docente: antes de la clase</h1><div class="accent"></div><ul class="big-list"><li>Tener credenciales de OpenAI y Pinecone disponibles, sin mostrarlas en pantalla.</li><li>Crear previamente un índice Pinecone de 1536 dimensiones o preparar el procedimiento.</li><li>Preparar dos documentos de prueba: uno corto y otro de varias páginas.</li><li>Tener un repositorio base y entorno Python 3.12 listo.</li><li>Usar un asistente de programación que edite varios archivos y ejecute comandos/pruebas.</li><li>Preparar una solución de respaldo por si falla un servicio externo.</li><li>Configurar los dos usuarios locales (editor y lector) mediante hashes de contraseña y JWT secret en .env, sin compartir secretos en pantalla.</li></ul>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>37 / 38</span></div></div></section><section class="slide" data-index="37">
-<div class="slide-inner"><div class="eyebrow">CIERRE · AI ENGINEERING</div><h1>No construimos un prompt. Construimos un sistema.</h1><div class="accent"></div><div class="closing-note">El rol del AI Engineer es diseñar, integrar, orquestar y validar soluciones completas: modelos, datos, herramientas, interfaces y decisiones.</div><div class="question">¿Qué parte puede fallar aunque el LLM responda bien?</div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>38 / 38</span></div></div></section>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>35 / 35</span></div></div></section>
 </div>
 <script>
 const slides=[...document.querySelectorAll('.slide')], nav=document.getElementById('nav');
+const prompt7Index=slides.findIndex(s=>s.innerText.includes('Prompt 7 ·'));
+const prompt8Index=slides.findIndex(s=>s.innerText.includes('Prompt 8 ·'));
 const groups=[
  {name:'Proyecto',from:0,to:7},
- {name:'Construcción',from:8,to:22},
- {name:'Multiagentes',from:23,to:28},
- {name:'Integración',from:29,to:33},
- {name:'Cierre',from:34,to:37}
+ {name:'Construcción',from:8,to:prompt8Index-1},
+ {name:'Multiagentes',from:prompt8Index,to:slides.length-1}
 ];
 let current=0;
 groups.forEach(g=>{const b=document.createElement('button');b.textContent=g.name;b.onclick=()=>show(g.from);nav.appendChild(b)});
