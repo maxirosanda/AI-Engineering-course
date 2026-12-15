@@ -578,33 +578,7 @@ Condiciones:
 - Si implementás streaming, debe ser real desde backend; si no, usar respuesta normal.
 
 Probá el recorrido completo desde el navegador y documentá resultados.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>23 / 35</span></div></div></section><section class="slide"><div class="slide-inner"><div class="eyebrow">TEORÍA · TOPOLOGÍAS MULTI-AGENTE</div><h1>Dos formas de organizar especialistas</h1><div class="accent"></div>
-<div class="columns">
-<article class="card"><h2>JERÁRQUICA · SUPERVISOR</h2>
-<ul><li>Un coordinador recibe la petición y la descompone.</li><li>Asigna cada subtarea al especialista adecuado.</li><li>Recibe resultados y construye una salida integrada.</li><li>Facilita el control, la trazabilidad y la depuración.</li></ul>
-<div class="agent-flow">Usuario → Supervisor → Workers → Supervisor</div>
-<p><b>Riesgo:</b> el supervisor puede convertirse en cuello de botella o punto único de fallo.</p>
-</article>
-<article class="card"><h2>COOPERATIVA · PEER-TO-PEER</h2>
-<ul><li>No existe un jefe central que asigne cada paso.</li><li>Los agentes reaccionan a mensajes o a un estado compartido.</li><li>La coordinación puede surgir mediante un pizarrón (Blackboard) o coreografía.</li><li>Es útil para exploración y tareas paralelas.</li></ul>
-<div class="agent-flow">Agente A ↔ Estado compartido ↔ Agente B</div>
-<p><b>Riesgo:</b> mayor complejidad de coordinación, depuración y control de ciclos.</p>
-</article>
-</div>
-<p class="note">La topología define quién coordina, cómo circula la información y quién decide el siguiente paso.</p>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>24 / 35</span></div></div></section><section class="slide"><div class="slide-inner"><div class="eyebrow">TEORÍA · CRITERIO DE DISEÑO</div><h1>¿Cuándo conviene cada topología?</h1><div class="accent"></div>
-<div class="columns">
-<article class="card"><h2>ELEGIR JERARQUÍA</h2>
-<ul><li>El flujo es determinista o semideterminista.</li><li>Necesitamos una validación final antes de responder.</li><li>Importan la seguridad, la trazabilidad y la auditoría.</li><li>Queremos incorporar especialistas sin conectarlos entre sí.</li></ul>
-<p><b>Ejemplo de esta clase:</b> Supervisor → Retriever → Analyst → Validator.</p>
-</article>
-<article class="card"><h2>ELEGIR COLABORACIÓN</h2>
-<ul><li>El problema es exploratorio y el recorrido no se conoce de antemano.</li><li>Varios agentes deben trabajar en paralelo.</li><li>Los agentes reaccionan a eventos o cambios de un estado compartido.</li><li>La coordinación central podría agregar demasiada latencia.</li></ul>
-<p><b>Ejemplo:</b> agentes de investigación, análisis y revisión que publican resultados en un espacio común.</p>
-</article>
-</div>
-<p class="note">No hay una topología universalmente mejor: elegimos la más simple que resuelva el problema con control, costo y latencia razonables.</p>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>25 / 35</span></div></div></section><section class="slide"><div class="slide-inner"><div class="eyebrow">TEORÍA · PATRÓN SUPERVISOR</div><h1>El Supervisor coordina; los especialistas ejecutan</h1><div class="accent"></div>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>23 / 35</span></div></div></section><section class="slide"><div class="slide-inner"><div class="eyebrow">TEORÍA · PATRÓN SUPERVISOR</div><h1>El Supervisor coordina; los especialistas ejecutan</h1><div class="accent"></div>
 <p>El Supervisor lee el estado actual, decide qué especialista debe intervenir y determina si el proceso puede finalizar o necesita otro paso.</p>
 <div class="agent-flow">START → Supervisor → Especialista → Supervisor → … → END</div>
 <div class="columns">
