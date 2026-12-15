@@ -1,1107 +1,430 @@
-<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clase: Sistemas multi-agente (colaboración y especialización)</title>
-<link rel="icon" type="image/png" href="https://framerusercontent.com/images/BYaKbm7V4jKpNmcij4dQFyirq5U.png">
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
-  :root{
-    --orange:#ff6329; --orange-d:#e24d14; --cream:#fdfbf6; --ink:#1e0b08; --muted:#6f5f58;
-    --card:#ffffff; --code-bg:#1e0b08; --th-bg:#1e0b08; --btn-dark:#1e0b08; --btn-hover:#3a1b14; --pillbg:#1e0b08; --node-line:#1e0b08; --hover:#f6efe6; --body:#3a2a25; --glow2:#fff1e8; --okbg:#dcf5e6; --badbg:#fde1e1; --line:#eadfd3; --peach:#ffe9de; --ok:#1f9d55; --bad:#d93f3f; --warn:#f5a623;
-  }
-  @media screen{
-  :root[data-theme="dark"]{
-    --cream:#150b08; --ink:#f7ede4; --muted:#b9a89f; --card:#241410; --line:#3a2620; --peach:#3a1e14;
-    --orange-d:#ff9a6b; --ok:#4cd98a; --bad:#ff7a7a; --warn:#f5a623;
-    --code-bg:#0d0605; --th-bg:#3a1e14; --btn-dark:#3a2620; --btn-hover:#523228; --pillbg:#0d0605;
-    --node-line:#6b4a3e; --hover:#2a1913; --body:#e6d8cf; --glow2:#2a150d;
-    --okbg:rgba(76,217,138,.16); --badbg:rgba(255,122,122,.16);
-  }
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Clase 6 · AI Knowledge Assistant</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{
+ --orange:#ff6329;--orange-d:#e24d14;--cream:#fdfbf6;--ink:#1e0b08;--muted:#6f5f58;
+ --card:#fff;--code-bg:#1e0b08;--th-bg:#1e0b08;--btn-dark:#1e0b08;--btn-hover:#3a1b14;
+ --hover:#f6efe6;--body:#3a2a25;--glow2:#fff1e8;--ok:#1f9d55;--bad:#d93f3f;--warn:#f5a623;
+ --line:#eadfd3;--peach:#ffe9de;--okbg:#dcf5e6;--badbg:#fde1e1;--panel:#fff;
 }
-html,body{transition:background .3s,color .3s}
+@media screen{
+:root[data-theme="dark"]{
+ --cream:#150b08;--ink:#f7ede4;--muted:#b9a89f;--card:#241410;--line:#3a2620;--peach:#3a1e14;
+ --orange-d:#ff9a6b;--ok:#4cd98a;--bad:#ff7a7a;--code-bg:#0d0605;--th-bg:#3a1e14;
+ --btn-dark:#3a2620;--btn-hover:#523228;--hover:#2a1913;--body:#e6d8cf;--glow2:#2a150d;
+ --okbg:rgba(76,217,138,.16);--badbg:rgba(255,122,122,.16);--panel:#241410;
+}}
 *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;background:var(--cream);color:var(--ink);overflow:hidden;
-    font-family:"Plus Jakarta Sans","Poppins","Segoe UI",system-ui,-apple-system,sans-serif}
-  body{display:flex;flex-direction:column}
-
-  .announce{background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;
-    gap:1.2vw;padding:1.1vh 2vw;font-size:clamp(.72rem,1.2vw,1rem);flex-wrap:wrap;text-align:center}
-  .announce .pill-dark{background:var(--pillbg);padding:.35em 1em;border-radius:99px;font-weight:700;color:#fff}
-  .announce .sep{width:1px;height:1.2em;background:rgba(255,255,255,.7)}
-
-  .top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:2vw;
-    padding:1.5vh 3vw;background:var(--cream);border-bottom:1px solid var(--line)}
-  .logo{display:flex;align-items:center;min-width:8rem}
-  .logo img{height:2.2rem;display:block}
-  .wordmark{font-weight:800;font-size:1.7rem;letter-spacing:-.05em;text-transform:uppercase;color:var(--ink)}
-  .wordmark i{font-style:normal;color:var(--orange);margin:0 .04em}
-  nav{display:flex;gap:.3vw;flex-wrap:wrap;justify-content:center}
-  nav button{background:none;border:0;font:inherit;font-weight:500;font-size:clamp(.78rem,1.15vw,1rem);
-    padding:.6em 1em;border-radius:99px;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:.45em;
-    transition:background .2s}
-  nav button::after{content:"";width:12px;height:12px;background:no-repeat center/contain
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236f5f58' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
-  nav button:hover{background:var(--hover)}
-  nav button.active{background:var(--peach);color:var(--orange-d);font-weight:700}
-  .actions{display:flex;align-items:center;gap:.7vw}
-  .theme svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .theme .sun{display:none}
-  :root[data-theme="dark"] .theme .sun{display:block}
-  :root[data-theme="dark"] .theme .moon{display:none}
-  .btn-orange{background:var(--orange);color:#fff;border:0;border-radius:99px;padding:.8em 1.7em;
-    font:inherit;font-weight:700;font-size:clamp(.8rem,1.1vw,1rem);cursor:pointer;transition:background .2s}
-  .btn-orange:hover{background:var(--orange-d)}
-  .round{width:2.9rem;height:2.9rem;border-radius:50%;border:0;background:var(--btn-dark);color:#fff;cursor:pointer;
-    font:inherit;font-size:1.1rem;display:flex;align-items:center;justify-content:center}
-  .round:hover{background:var(--btn-hover)}
-  .counter{background:var(--btn-dark);color:#fff;border-radius:99px;padding:0 1.1em;height:2.9rem;
-    display:flex;align-items:center;font-weight:600;font-size:.9rem;white-space:nowrap}
-  .bar{position:absolute;left:0;bottom:-1px;height:4px;background:var(--orange);width:0;transition:width .3s}
-
-  .deck{position:relative;flex:1;min-height:0;
-    background:radial-gradient(circle at 94% 8%,var(--peach) 0,transparent 30%),
-               radial-gradient(circle at 4% 98%,var(--glow2) 0,transparent 26%),var(--cream)}
-  .slide{position:absolute;inset:0;padding:3.5vh 7vw 4vh;display:none;flex-direction:column;
-    justify-content:center;gap:2vh;animation:fade .35s ease;overflow:auto}
-  .slide.active{display:flex}
-  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-
-  h1{font-size:clamp(2.4rem,6vw,4.6rem);line-height:1.05;font-weight:800;letter-spacing:-.04em}
-  h1 .hl{color:var(--orange)}
-  h2{font-size:clamp(1.6rem,3.3vw,2.6rem);font-weight:800;letter-spacing:-.03em;line-height:1.1}
-  h2::after{content:"";display:block;width:3.4rem;height:.32rem;border-radius:99px;background:var(--orange);margin-top:.45em}
-  h3{font-size:clamp(1.05rem,1.8vw,1.45rem);font-weight:700;margin-bottom:.35em;display:flex;align-items:center;gap:.5em}
-  h3::before{content:"";width:.7em;height:.7em;border-radius:50%;background:var(--orange);flex:none}
-  p,li{font-size:clamp(1rem,1.8vw,1.4rem);line-height:1.55;color:var(--body)}
-  b{color:var(--ink)}
-  .sub{color:var(--muted);font-size:clamp(1.05rem,2.1vw,1.6rem)}
-  ul{list-style:none;display:flex;flex-direction:column;gap:1vh}
-  li{padding-left:1.7em;position:relative}
-  li::before{content:"";position:absolute;left:0;top:.45em;width:.9em;height:.9em;border-radius:50%;
-    background:var(--peach);border:2px solid var(--orange)}
-  code{font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;background:var(--peach);color:var(--orange-d);
-    padding:.08em .45em;border-radius:7px;font-size:.88em;font-weight:500}
-
-  pre{background:var(--code-bg);border-radius:18px;padding:2vh 1.8vw;overflow:auto;
-    font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;font-size:clamp(.75rem,1.4vw,1.1rem);
-    line-height:1.6;color:#f6ebe2;box-shadow:0 10px 30px rgba(30,11,8,.18)}
-  pre .k{color:#ff8a5c} pre .c{color:#9a8880} pre .s{color:#9be3a5} pre .f{color:#ffc46b} pre .w{color:#ffd98a}
-
-  .grid{display:grid;gap:2vw;grid-template-columns:1fr 1fr;align-items:start}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:2.2vh 1.7vw;
-    box-shadow:0 8px 24px rgba(30,11,8,.06)}
-  .card pre{box-shadow:none;margin-top:.6vh}
-  .card.ok{border-top:5px solid var(--ok)} .card.bad{border-top:5px solid var(--bad)}
-  .tag{display:inline-flex;align-items:center;gap:.4em;font-size:.82rem;font-weight:700;padding:.3em 1em;
-    border-radius:99px;margin-bottom:.7em;background:var(--peach);color:var(--orange-d)}
-  .tag.ok{background:var(--okbg);color:var(--ok)} .tag.ok::before{content:"✓";font-weight:800}
-  .tag.bad{background:var(--badbg);color:var(--bad)} .tag.bad::before{content:"✕";font-weight:800}
-
-  table{border-collapse:separate;border-spacing:0;width:100%;background:var(--card);border:1px solid var(--line);
-    border-radius:16px;overflow:hidden;font-size:clamp(.85rem,1.5vw,1.18rem)}
-  th{background:var(--th-bg);color:#fff;text-align:left;padding:1.1vh 1.2vw;font-weight:700}
-  td{padding:1vh 1.2vw;border-bottom:1px solid var(--line)}
-  tr:last-child td{border-bottom:0}
-  td:first-child{font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;color:var(--orange-d);font-weight:500}
-
-  .flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.8vw}
-  .node{background:var(--card);border:2px solid var(--node-line);border-radius:14px;padding:1.2vh 1.2vw;text-align:center;
-    font-weight:600;font-size:clamp(.8rem,1.45vw,1.15rem)}
-  .node small{display:block;color:var(--muted);font-weight:400;font-size:.75em;margin-top:.3em;
-    font-family:"JetBrains Mono",Consolas,monospace}
-  .node.m{border-color:var(--orange);background:var(--peach)}
-  .node.o{background:var(--orange);border-color:var(--orange);color:#fff}
-  .node.o small{color:rgba(255,255,255,.85)}
-  .arrow{color:var(--orange);font-size:1.8rem;font-weight:800}
-
-  .note{background:var(--peach);border-left:6px solid var(--orange);padding:1.3vh 1.5vw;border-radius:12px;
-    font-size:clamp(.92rem,1.6vw,1.25rem)}
-  .big{font-size:clamp(1.3rem,2.6vw,2rem);text-align:center;font-weight:600;line-height:1.35}
-  .center{text-align:center;align-items:center}
-  .center .tag{margin-bottom:0}
-
-  @media (max-width:900px){nav{display:none}.grid{grid-template-columns:1fr}.slide{justify-content:flex-start}}
-  @media print{
-    html,body{overflow:visible;height:auto}
-    body{display:block}
-    .announce,.top{display:none}
-    .deck{position:static;background:#fff}
-    .slide{position:static;display:flex!important;page-break-after:always;height:100vh;animation:none}
-  }
-
-  /* ===== Ajustes de layout: header compacto, sin scroll en código ===== */
-  .announce{padding:.55vh 2vw;font-size:clamp(.68rem,1vw,.9rem);gap:1vw}
-  .announce .pill-dark{padding:.2em .8em}
-  .top{padding:1vh 2.5vw;gap:1.2vw}
-  .logo{min-width:0}
-  .logo img{height:1.8rem}
-  .wordmark{font-size:1.4rem}
-  nav{flex:1;min-width:0;flex-wrap:nowrap;gap:.1vw}
-  nav button{white-space:nowrap;font-size:clamp(.7rem,.95vw,.9rem);padding:.45em .7em}
-  nav button::after{display:none}
-  .actions{gap:.5vw;flex:none}
-  .btn-orange{white-space:nowrap;padding:.6em 1.2em;font-size:clamp(.78rem,1vw,.95rem)}
-  .round{width:2.4rem;height:2.4rem}
-  .counter{height:2.4rem;white-space:nowrap;padding:0 .9em;font-size:.85rem}
-
-  .slide{padding:2.2vh 6vw 2.8vh;gap:1.5vh;overflow:hidden}
-  .fit{display:flex;flex-direction:column;gap:inherit;align-items:inherit;justify-content:center;transform-origin:top left}
-  p,li{line-height:1.45}
-  pre{overflow:hidden;padding:1.5vh 1.5vw;font-size:clamp(.7rem,1.2vw,1rem);line-height:1.5}
-  .card{padding:1.8vh 1.4vw}
-
-  @media (max-width:1100px){nav{display:none}}
-  @media print{.fit{zoom:1!important;width:100%!important}}
-
-  /* ===== Diapositiva con código largo: scroll interno en vez de achicar ===== */
-  .slide.scroll .fit{height:100%;justify-content:flex-start}
-  .slide.scroll .grid{flex:1;min-height:0}
-  .slide.scroll .card{display:flex;flex-direction:column;min-height:0}
-  .slide.scroll .card pre{flex:1;min-height:0;overflow:auto;font-size:clamp(.78rem,1.15vw,1rem)}
-  @media print{.slide.scroll .card pre{overflow:visible}}
-
-  /* ===== Gráficos SVG (mapa de significados, flechas del coseno) ===== */
-  .viz{display:block;width:100%;height:auto;max-height:36vh}
-  .viz text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:15px;fill:var(--ink)}
-  .viz .grp{font-weight:700;fill:var(--muted);font-size:14px;letter-spacing:.04em}
-  .viz .cl{fill:var(--peach);stroke:var(--orange);stroke-width:1.5;stroke-dasharray:5 5;opacity:.7}
-  .viz .pt{fill:var(--orange)}
-  .viz .org{fill:var(--muted)}
-  .viz .near{stroke:var(--ok);stroke-width:3}
-  .viz .far{stroke:var(--bad);stroke-width:2.5;stroke-dasharray:7 6}
-  .viz .t-ok{fill:var(--ok);font-weight:700}
-  .viz .t-bad{fill:var(--bad);font-weight:700}
-  .viz .vec{stroke:var(--ink);stroke-width:3;fill:none}
-  .viz .vec.c{stroke:var(--orange)}
-  .viz .ah{fill:var(--ink)}
-  .viz .ah.c{fill:var(--orange)}
-  .viz .arc-ok{stroke:var(--ok);stroke-width:4;fill:none}
-  .viz .arc-bad{stroke:var(--bad);stroke-width:4;fill:none}
-  .viz .lbl{font-weight:800;font-size:20px}
-  .cap{font-size:clamp(.72rem,1.05vw,.88rem)!important;color:var(--muted);text-align:center;margin-top:.4vh}
-  .c-ok{color:var(--ok);font-weight:700} .c-bad{color:var(--bad);font-weight:700}
-  /* Tablas cuya primera columna es texto común (no código) */
-  table.plain td:first-child{font-family:inherit;color:var(--ink);font-weight:700}
-  .small, .small li{font-size:clamp(.85rem,1.4vw,1.1rem)}
-  /* Código largo: que se desplace dentro de la tarjeta en vez de empujarla */
-  .slide.scroll .fit{width:100%}
-  .slide.scroll .grid, .slide.scroll .card, .slide.scroll .card pre{min-width:0;max-width:100%}
-  /* ===== Botón para volver al índice ===== */
-  a.round{text-decoration:none}
-  .home svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .logo a{display:flex;align-items:center;text-decoration:none}
-
-  /* ===== Animaciones SVG ===== */
-  .viz{display:block;width:100%;height:auto;max-height:36vh}
-  .viz text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:15px;fill:var(--ink)}
-  .viz .grp{font-weight:700;fill:var(--muted);font-size:14px;letter-spacing:.04em}
-  .viz .t-ok{fill:var(--ok);font-weight:700} .viz .t-bad{fill:var(--bad);font-weight:700}
-  .viz .ah.c{fill:var(--orange)}
-  .cap{font-size:clamp(.72rem,1.05vw,.88rem)!important;color:var(--muted);text-align:center;margin-top:.4vh}
-  .viz.anim{max-height:40vh}
-  .anim .box{fill:var(--card);stroke:var(--node-line);stroke-width:2}
-  .anim .box.m{fill:var(--peach);stroke:var(--orange)}
-  .anim .box.o{fill:var(--orange);stroke:var(--orange)}
-  .anim text.wt{fill:#fff;font-weight:700}
-  .anim text.b{font-weight:700}
-  .anim .arr{stroke:var(--orange);stroke-width:3;fill:none}
-  .anim .wire{stroke:var(--line);stroke-width:3;fill:none}
-  .anim .sm{font-size:13px;fill:var(--muted)}
-  .anim .mono{font-family:"JetBrains Mono",Consolas,monospace;font-size:13px}
-  .anim .tok{fill:var(--orange);stroke:var(--ink);stroke-width:3}
-  .anim .ghost{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:5 4}
-  .anim .fbar{fill:var(--peach);stroke:var(--orange);stroke-width:1.5}
-  .anim .grow{transform-box:fill-box;transform-origin:left center}
-  .anim .cell{fill:var(--card);stroke:var(--line)}
-  .anim .win{fill:none;stroke:var(--orange);stroke-width:3}
-  .anim .band{fill:none;stroke:var(--ok);stroke-width:3;stroke-dasharray:7 5}
-  .anim .ph{stroke:var(--ink);stroke-width:2;stroke-dasharray:4 4}
-  .anim .w1,.anim .w2,.anim .p1,.anim .p2{opacity:0}
-  .anim .st1,.anim .st2,.anim .st3,.anim .st4,.anim .tok5,.anim .tok7,.anim .ret,.anim .w1,.anim .w2,.anim .w3,.anim .p1,.anim .p2{
-    animation-duration:12s;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
-  .anim .g1,.anim .g2,.anim .g3,.anim .ph,.anim .ap40,.anim .ap60{animation-duration:10s;animation-iteration-count:infinite;animation-timing-function:linear}
-  .anim .st1{animation-name:kst1} .anim .st2{animation-name:kst2} .anim .st3{animation-name:kst3} .anim .st4{animation-name:kst4}
-  .anim .tok5{animation-name:ktok5} .anim .tok7{animation-name:ktok7} .anim .ret{animation-name:kret}
-  .anim .w1{animation-name:kw1} .anim .w2{animation-name:kw2} .anim .w3{animation-name:kw3} .anim .p1{animation-name:kp1} .anim .p2{animation-name:kp2}
-  .anim .g1{animation-name:kg1} .anim .g2{animation-name:kg2} .anim .g3{animation-name:kg3} .anim .ph{animation-name:kph}
-  .anim .ap40{animation-name:kap40} .anim .ap60{animation-name:kap60}
-  @keyframes kst1{0%{opacity:0}6%,94%{opacity:1}100%{opacity:0}}
-  @keyframes kst2{0%,22%{opacity:0}28%,94%{opacity:1}100%{opacity:0}}
-  @keyframes kst3{0%,42%{opacity:0}48%,94%{opacity:1}100%{opacity:0}}
-  @keyframes kst4{0%,64%{opacity:0}70%,94%{opacity:1}100%{opacity:0}}
-  @keyframes ktok5{0%,4%{transform:translate(var(--x0),var(--y0))}10%,22%{transform:translate(var(--x1),var(--y1))}30%,42%{transform:translate(var(--x2),var(--y2))}50%,62%{transform:translate(var(--x3),var(--y3))}72%,100%{transform:translate(0,0)}}
-  @keyframes ktok7{0%,3%{transform:translate(var(--x0),var(--y0))}8%,16%{transform:translate(var(--x1),var(--y1))}24%,32%{transform:translate(var(--x2),var(--y2))}40%,48%{transform:translate(var(--x1),var(--y1))}56%,64%{transform:translate(var(--x3),var(--y3))}72%,80%{transform:translate(var(--x1),var(--y1))}88%,100%{transform:translate(0,0)}}
-  @keyframes kret{0%,22%{opacity:0;transform:translate(var(--dx),0)}24%{opacity:1;transform:translate(var(--dx),0)}32%,100%{opacity:1;transform:translate(0,0)}}
-  @keyframes kw1{0%,9%{opacity:0}11%,38%{opacity:1}40%,100%{opacity:0}}
-  @keyframes kw2{0%,41%{opacity:0}43%,70%{opacity:1}72%,100%{opacity:0}}
-  @keyframes kw3{0%,73%{opacity:0}75%,100%{opacity:1}}
-  @keyframes kp1{0%,25%{opacity:0}27%,48%{opacity:1}50%,100%{opacity:0}}
-  @keyframes kp2{0%,49%{opacity:0}51%,70%{opacity:1}72%,100%{opacity:0}}
-  @keyframes kg1{0%{transform:scaleX(0)}20%,100%{transform:scaleX(1)}}
-  @keyframes kg2{0%,20%{transform:scaleX(0)}40%,100%{transform:scaleX(1)}}
-  @keyframes kg3{0%,40%{transform:scaleX(0)}60%,100%{transform:scaleX(1)}}
-  @keyframes kph{0%{transform:translate(-600px,0)}60%,100%{transform:translate(0,0)}}
-  @keyframes kap40{0%,39%{opacity:0}42%,100%{opacity:1}}
-  @keyframes kap60{0%,59%{opacity:0}62%,100%{opacity:1}}
-  @media (prefers-reduced-motion:reduce){.anim *{animation:none!important}}
-  @media print{.anim *{animation:none!important}}
-</style>
-<script>try{var q=new URLSearchParams(location.search).get('tema');var t=(q==='dark'||q==='light')?q:localStorage.getItem('curso-theme');if(q==='dark'||q==='light')localStorage.setItem('curso-theme',q);if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-</head>
-<body>
-<div class="announce">
-  <span class="pill-dark">CLASE MULTI-AGENTE 🧩</span>
-  <span>Varios agentes especialistas que <b style="color:#fff">trabajan en equipo</b></span>
-  <span class="sep"></span>
-  <span>Clase del 08/12</span>
+html,body{height:100%;overflow:hidden;background:var(--cream);color:var(--ink);font-family:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;transition:background .3s,color .3s}
+body{display:flex;flex-direction:column}
+.announce{background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;gap:1.2vw;padding:.65vh 2vw;font-size:clamp(.68rem,1vw,.9rem);flex-wrap:wrap;text-align:center}
+.announce .pill-dark{background:var(--btn-dark);padding:.25em .9em;border-radius:99px;font-weight:800;color:#fff}
+.announce .sep{width:1px;height:1.2em;background:rgba(255,255,255,.7)}
+.top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:1.2vw;padding:1vh 2.5vw;background:var(--cream);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;min-width:0}.wordmark{font-weight:800;font-size:1.35rem;letter-spacing:-.05em;text-transform:uppercase;color:var(--ink);white-space:nowrap}.wordmark i{font-style:normal;color:var(--orange)}
+nav{display:flex;flex:1;min-width:0;gap:.1vw;flex-wrap:nowrap;justify-content:center}
+nav button{background:none;border:0;font:inherit;font-weight:600;font-size:clamp(.68rem,.88vw,.86rem);padding:.5em .8em;border-radius:99px;color:var(--ink);cursor:pointer;white-space:nowrap}
+nav button:hover{background:var(--hover)}nav button.active{background:var(--peach);color:var(--orange-d);font-weight:800}
+.actions{display:flex;align-items:center;gap:.45vw;flex:none}
+.round{width:2.35rem;height:2.35rem;border-radius:50%;border:0;background:var(--btn-dark);color:#fff;cursor:pointer;font:inherit;font-size:1rem;display:flex;align-items:center;justify-content:center}
+.round:hover{background:var(--btn-hover)}
+.btn-orange{background:var(--orange);color:#fff;border:0;border-radius:99px;padding:.6em 1.2em;font:inherit;font-weight:800;font-size:clamp(.75rem,.95vw,.9rem);cursor:pointer;white-space:nowrap}
+.counter{background:var(--btn-dark);color:#fff;border-radius:99px;padding:0 .9em;height:2.35rem;display:flex;align-items:center;font-weight:700;font-size:.82rem;white-space:nowrap}
+.bar{position:absolute;left:0;bottom:-1px;height:4px;background:var(--orange);width:0;transition:width .3s}
+.deck{position:relative;flex:1;min-height:0;background:radial-gradient(circle at 94% 8%,var(--peach) 0,transparent 30%),radial-gradient(circle at 4% 98%,var(--glow2) 0,transparent 26%),var(--cream)}
+.slide{position:absolute;inset:0;padding:2.2vh 6vw 2.8vh;display:none;flex-direction:column;justify-content:center;gap:1.5vh;overflow:hidden;animation:fade .3s ease}
+.slide.active{display:flex}@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.slide-inner{position:relative;width:100%;height:100%;padding:0 0 3.2vh;background:transparent;border:0;border-radius:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:1.5vh}
+.eyebrow,.tag{display:inline-flex;align-items:center;align-self:flex-start;background:var(--peach);color:var(--orange-d);border-radius:99px;padding:.35em 1em;font-size:clamp(.72rem,1vw,.9rem);font-weight:800;letter-spacing:.06em;margin:0 0 .2vh}
+h1{font-size:clamp(2rem,4vw,3.7rem);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.04em;max-width:1200px;color:var(--ink)}
+h2{font-size:clamp(1.55rem,3vw,2.5rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;color:var(--ink);margin:0}
+h2::after{content:"";display:block;width:3.2rem;height:.28rem;border-radius:99px;background:var(--orange);margin-top:.45em}
+.accent{width:0;height:0;margin:0}
+p{font-size:clamp(.95rem,1.45vw,1.2rem);line-height:1.48;color:var(--body)}
+b{color:var(--ink)}
+.big-list{margin:0;padding:0 0 0 1.25em;font-size:clamp(1rem,1.55vw,1.35rem);line-height:1.42;max-width:1250px;color:var(--body)}
+.big-list li{padding-left:.25em;margin:.55em 0}
+li::marker{color:var(--orange)}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:1.5vw;flex:1;min-height:0;align-items:stretch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2vh 1.6vw;min-height:0;box-shadow:0 8px 24px rgba(30,11,8,.06)}
+.card h2{font-size:clamp(1rem,1.4vw,1.25rem);color:var(--orange-d);margin:0 0 1.2vh}
+.card h2::after{display:none}
+.card ul{margin:0;padding-left:1.1em;font-size:clamp(.9rem,1.25vw,1.12rem);line-height:1.4;color:var(--body)}
+.card li{margin:.55em 0}
+.architecture{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:3vh 0 2vh}
+.arch-node{background:var(--card);border:2px solid var(--orange);border-radius:14px;padding:2vh .8vw;text-align:center;font-weight:800;font-size:clamp(.78rem,1.1vw,1rem);color:var(--ink)}
+.arch-node:not(:last-child)::after{content:"→";position:absolute;color:var(--orange);transform:translate(1.2vw,0)}
+.agent-flow{background:var(--peach);border:1px solid var(--orange);border-radius:16px;padding:2.5vh 2vw;text-align:center;font-size:clamp(1.1rem,2vw,1.8rem);font-weight:800;color:var(--orange-d);margin:2vh auto;width:85%}
+.note{font-size:clamp(.85rem,1.2vw,1.05rem);color:var(--muted);text-align:center;margin-top:1vh}
+.prompt-layout{display:grid;grid-template-columns:25% 1fr;gap:1.2vw;flex:1;min-height:0}
+.explain{background:var(--peach);border-radius:16px;padding:1.8vh 1.3vw;overflow:auto}
+.explain h3{font-size:.75rem;letter-spacing:.1em;color:var(--orange-d);margin:0 0 .8vh}
+.explain p{font-size:clamp(.82rem,1.05vw,.98rem);line-height:1.4;margin:0 0 2vh}
+.explain .check{color:var(--ok)}
+.prompt-card{background:var(--code-bg);border:1px solid var(--line);border-radius:16px;padding:1.3vh 1.3vw;display:flex;flex-direction:column;min-height:0}
+.prompt-head{display:flex;justify-content:space-between;align-items:center;color:#ffc46b;font-size:.75rem;font-weight:800;letter-spacing:.1em;margin-bottom:.8vh}
+.copy{background:#523228;border:1px solid #765345;color:white;border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:700}.copy:hover{background:#704332}
+pre{white-space:pre-wrap;overflow:auto;margin:0;color:#f6ebe2;font:clamp(.68rem,.9vw,.88rem)/1.38 "JetBrains Mono",Consolas,monospace;flex:1;tab-size:2}
+pre code{background:none;color:inherit;padding:0}
+.footer{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;color:var(--muted);font-size:.65rem;letter-spacing:.1em;font-weight:800}
+.cover .slide-inner{justify-content:center;background:transparent}
+.cover .eyebrow{margin-bottom:1vh}
+.cover h1{font-size:clamp(3rem,6vw,5.6rem);max-width:900px}
+.cover-copy p{font-size:clamp(1.1rem,1.8vw,1.5rem);color:var(--muted);line-height:1.4;max-width:850px;margin:2vh 0}
+.chips{display:flex;gap:9px;flex-wrap:wrap}.chips span{background:var(--card);border:1px solid var(--line);padding:8px 14px;border-radius:99px;font-size:.85rem;font-weight:800;color:var(--orange-d)}
+.orb{position:absolute;border-radius:50%;filter:blur(1px);opacity:.15;pointer-events:none}.orb1{width:330px;height:330px;background:var(--orange);right:8%;top:13%}.orb2{width:190px;height:190px;background:#ff9b6b;right:4%;top:42%}.orb3{width:130px;height:130px;background:#e24d14;right:27%;top:56%}
+.closing-note{font-size:clamp(1.2rem,2vw,1.8rem);line-height:1.4;color:var(--muted);max-width:1050px;margin:3vh 0}
+.question{display:inline-block;background:var(--peach);border:1px solid var(--line);border-radius:14px;padding:1.6vh 1.8vw;color:var(--orange-d);font-size:clamp(1rem,1.4vw,1.25rem);font-weight:800;max-width:900px}
+@media(max-width:1100px){nav{display:none}}
+@media(max-width:800px){.slide{justify-content:flex-start;padding:3vh 5vw}.slide-inner{padding:0 0 4vh;overflow:auto}.columns{grid-template-columns:1fr;overflow:auto}.card{padding:16px}.prompt-layout{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto}.explain{padding:14px}.architecture{grid-template-columns:1fr;gap:7px;margin:1vh 0}.arch-node:not(:last-child)::after{display:none}.agent-flow{width:100%;padding:14px}.footer{position:static;margin-top:auto}.cover .slide-inner{padding:0}.orb1{right:-30%;top:10%}.big-list{overflow:auto}}
+@media print{html,body{overflow:visible;height:auto}.announce,.top{display:none}.deck{position:static;background:#fff}.slide{position:static;display:flex!important;page-break-after:always;height:100vh;animation:none}.slide-inner{overflow:visible}.controls{display:none}}
+</style></head><body><div class="announce">
+  <span class="pill-dark">AI ENGINEERING · CLASE 6</span>
+  <span>Construimos un <b style="color:#fff">asistente de conocimiento</b> con RAG y multiagentes</span>
+  <span class="sep"></span><span>Proyecto integrador</span>
 </div>
 <header class="top">
-  <div class="logo">
-    <a href="index.html" class="to-index" title="Volver al índice">
-    <img id="ulogo" src="logo.png" alt="" onload="document.getElementById('flogo').style.display='none'" onerror="this.style.display='none'">
-    <span id="flogo" class="wordmark">MULTI<i>|</i>Agente</span>
-    </a>
-  </div>
+  <div class="logo"><span class="wordmark">AI<i>|</i>Class</span></div>
   <nav id="nav"></nav>
   <div class="actions">
-    <a class="round home to-index" href="index.html" title="Volver al índice (I)" aria-label="Volver al índice del curso">
-      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>
-    </a>
-    <button class="round theme" id="theme" title="Cambiar tema (T)" aria-label="Cambiar entre modo claro y oscuro">
-      <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-    </button>
+    <button class="round theme" id="theme" title="Cambiar tema (T)">◐</button>
     <button class="round" id="prev" title="Anterior">←</button>
     <button class="btn-orange" id="next">Siguiente →</button>
-    <div class="counter" id="count"></div>
+    <div class="counter" id="counter">01 / 30</div>
   </div>
   <div class="bar" id="bar"></div>
 </header>
 <div class="deck" id="deck">
-
-<!-- 1 · Portada -->
-<section class="slide center">
-  <span class="tag">Clase 6 · Multi-agente</span>
-  <h1>Sistemas multi-agente<br><span class="hl">colaboración y especialización</span></h1>
-  <p class="sub">Topologías, el patrón Supervisor y estado compartido con LangGraph</p>
-  <p class="sub" style="font-size:1rem">Flechas ← → para navegar · F para pantalla completa · T para cambiar tema</p>
-</section>
-
-<!-- 2 · Agenda -->
-<section class="slide">
-  <h2>Qué vamos a ver hoy</h2>
-  <ul>
-    <li>Por qué <b>un solo agente</b> no alcanza para problemas grandes</li>
-    <li>Qué es una <b>topología</b> multi-agente</li>
-    <li>Topología <b>jerárquica</b>: un supervisor y sus especialistas</li>
-    <li>Topología <b>cooperativa</b>: agentes pares, sin jefe</li>
-    <li>Cuándo elegir cada una y qué errores evitar</li>
-    <li>El <b>patrón Supervisor</b> en LangGraph: delegación dinámica</li>
-    <li><b>Estado compartido</b> y comunicación asíncrona, con contratos Pydantic</li>
-    <li>Dos ejercicios prácticos y la <b>Pre-entrega 6</b></li>
-  </ul>
-</section>
-
-<!-- 3 · Hospital -->
-<section class="slide">
-  <span class="tag" style="align-self:flex-start">El problema</span>
-  <h2>¿Un programa todopoderoso o un equipo de especialistas?</h2>
-  <p>Tenés que diseñar el software de un <b>hospital inteligente</b>: diagnosticar enfermedades raras, gestionar el inventario de medicamentos, optimizar las rondas de enfermería y responder a emergencias.</p>
-  <div class="grid">
-    <div class="card bad">
-      <span class="tag bad">un solo agente para todo</span>
-      <p class="small">Como un único médico que además es <b>farmacéutico, jefe de enfermería y telefonista de emergencias</b>. Se satura, mezcla temas y es difícil saber dónde falló.</p>
-    </div>
-    <div class="card ok">
-      <span class="tag ok">varios especialistas</span>
-      <p class="small">Cada agente hace <b>una cosa y la hace bien</b>, y hablan entre sí. Eso es un <b>sistema multi-agente</b> (MAS).</p>
-    </div>
-  </div>
-  <p class="note">El verdadero reto de ingeniería es <b>cómo se relacionan</b>: ¿hace falta un <b>"director de orquesta"</b> que reparta las tareas (jerarquía), o pueden <b>negociar entre ellos</b> como expertos en una sala de reuniones (colaboración)?</p>
-</section>
-
-<!-- 4 · De la cadena al sistema -->
-<section class="slide">
-  <h2>El salto de la cadena al sistema</h2>
-  <div class="flow">
-    <div class="node">Cadena lineal<small>clase 2</small></div><span class="arrow">→</span>
-    <div class="node m">Ciclo ReAct<small>clase 5: un agente con herramientas</small></div><span class="arrow">→</span>
-    <div class="node o">Sistema multi-agente<small>hoy: varios agentes coordinados</small></div>
-  </div>
-  <p>Cuando el problema es demasiado grande para <b>un solo prompt o un solo ciclo</b> (escribir un libro entero, auditar un sistema financiero, simular una cadena de suministro), la <b>complejidad desborda</b> a un único agente.</p>
-  <p class="big">La <b>topología</b> es la estructura que define <b>quién tiene la autoridad</b>, <b>cómo se reparte el estado</b> y <b>por qué canales se comunican</b> los agentes.</p>
-  <div class="grid">
-    <div class="card"><h3>🏢 Como un organigrama</h3><p class="small">Dice quién le reporta a quién y quién puede hablar con quién.</p></div>
-    <div class="card"><h3>📈 No es solo un dibujo</h3><p class="small">Determina cómo <b>escala</b> el sistema bajo carga y qué tan fácil es <b>depurarlo</b>.</p></div>
-  </div>
-</section>
-
-<!-- 5 · Jerárquica: cómo funciona -->
-<section class="slide">
-  <span class="tag" style="align-self:flex-start">Topología 1</span>
-  <h2>Jerárquica: el modelo del Supervisor</h2>
-  <p>La más intuitiva: una <b>estructura de mando clara</b>. Un agente de nivel superior (<b>Supervisor</b>) coordina a un grupo de especialistas (<b>Workers</b>).</p>
-  <div class="flow">
-    <div class="node">Usuario</div><span class="arrow">⇄</span>
-    <div class="node o">Supervisor<small>coordina</small></div><span class="arrow">⇄</span>
-    <div><div class="node m" style="margin-bottom:.5vh">Especialista A</div><div class="node m" style="margin-bottom:.5vh">Especialista B</div><div class="node m">Especialista C</div></div>
-  </div>
-  <table class="plain">
-    <tr><th>Paso</th><th>Qué pasa</th></tr>
-    <tr><td>1 · Delegación</td><td>El usuario le envía su pedido al Supervisor.</td></tr>
-    <tr><td>2 · Descomposición</td><td>El Supervisor analiza la tarea y la <b>divide en subtareas</b>.</td></tr>
-    <tr><td>3 · Asignación</td><td>"Llama" a los agentes indicados (búsqueda, redacción, validación...).</td></tr>
-    <tr><td>4 · Agregación</td><td>Los especialistas le devuelven sus resultados, y el Supervisor <b>arma la respuesta final</b>.</td></tr>
-  </table>
-</section>
-
-<!-- 6 · Agencia de viajes -->
-<section class="slide">
-  <h2>Ejemplo: una agencia de viajes autónoma</h2>
-  <p>El usuario pide: <b>"Quiero un viaje a Japón de 10 días"</b>.</p>
-  <div class="card ok">
-    <span class="tag ok">Supervisor · el Planner</span>
-    <p class="small">Decide que hacen falta <b>un vuelo, hoteles y un itinerario</b>, y reparte el trabajo.</p>
-  </div>
-  <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
-    <div class="card"><h3>✈️ Experto en vuelos</h3><p class="small">Solo sabe <b>buscar vuelos</b> y manejar fechas.</p></div>
-    <div class="card"><h3>🏨 Especialista en alojamiento</h3><p class="small">Solo sabe de <b>hoteles</b> y disponibilidad.</p></div>
-    <div class="card"><h3>🗾 Guía cultural</h3><p class="small">Describe <b>lugares</b> según los intereses del viajero.</p></div>
-  </div>
-  <p class="note">Si el agente de vuelos falla, el Planner decide si <b>reintenta o busca una alternativa</b>, sin que el agente de hoteles <b>se entere siquiera</b> del problema.</p>
-</section>
-
-<!-- 7 · Jerárquica: ventajas y riesgo -->
-<section class="slide">
-  <h2>Jerárquica: ventajas y el gran riesgo</h2>
-  <table class="plain">
-    <tr><th>Ventaja</th><th>Explicación</th></tr>
-    <tr><td>Control centralizado</td><td>Es fácil predecir el flujo y <b>auditar las decisiones</b> en un solo punto: el supervisor.</td></tr>
-    <tr><td>Modularidad</td><td>Podés cambiar el agente de vuelos por uno mejor <b>sin tocar el resto</b> del sistema.</td></tr>
-    <tr><td>Reducción de ruido</td><td>Los especialistas no reciben información irrelevante: <b>solo su tarea</b>.</td></tr>
-  </table>
-  <div class="card bad">
-    <span class="tag bad">el gran riesgo: cuello de botella</span>
-    <p class="small">Todo pasa por el supervisor. Si el LLM que coordina <b>se confunde o falla</b>, el sistema entero queda paralizado. Y cuantos más especialistas sumás, mayor es su <b>"carga cognitiva"</b>: puede hacer falta un modelo más caro <b>solo para coordinar</b>.</p>
-  </div>
-  <p class="note">Como una empresa donde <b>todas</b> las decisiones pasan por el gerente: ordenada, pero si el gerente se enferma, nadie avanza.</p>
-</section>
-
-<!-- 8 · Cooperativa: cómo funciona -->
-<section class="slide">
-  <span class="tag" style="align-self:flex-start">Topología 2</span>
-  <h2>Cooperativa: colaboración entre pares</h2>
-  <p>Acá <b>no hay jefe</b>. Los agentes son <b>pares</b> (<i>peer-to-peer</i>): en vez de esperar órdenes, <b>observan el estado</b> del sistema y actúan cuando ven que pueden aportar algo.</p>
-  <div class="flow">
-    <div class="node m">Agente A</div><span class="arrow">⇄</span>
-    <div class="node o">Estado compartido<small>todos leen y escriben</small></div><span class="arrow">⇄</span>
-    <div class="node m">Agente B</div><span class="arrow">⇄</span>
-    <div class="node m">Agente C</div>
-  </div>
-  <div class="grid">
-    <div class="card">
-      <h3>📋 Pizarrón (blackboard)</h3>
-      <p class="small">Todos escriben en un <b>espacio compartido</b>. Si el "agente traductor" ve un texto en inglés en el pizarrón, lo traduce <b>sin que nadie se lo pida</b>.</p>
-    </div>
-    <div class="card">
-      <h3>💃 Coreografía</h3>
-      <p class="small">Cada agente sabe <b>qué hacer cuando recibe un mensaje</b> de otro. Se arma una <b>reacción en cadena</b>, sin director.</p>
-    </div>
-  </div>
-  <p class="note">La coordinación no la impone nadie: <b>surge</b> del estado compartido o de un protocolo de comunicación acordado.</p>
-</section>
-
-<!-- 9 · Desarrollo de software -->
-<section class="slide">
-  <h2>Ejemplo: desarrollo de software colaborativo</h2>
-  <p>Tres agentes trabajando sobre el mismo repositorio de código:</p>
-  <div class="flow">
-    <div class="node">Arquitecto<small>escribe la especificación</small></div><span class="arrow">→</span>
-    <div class="node m">Programador<small>ve la spec → escribe el código</small></div><span class="arrow">⇄</span>
-    <div class="node o">Tester<small>ve código nuevo → lo prueba</small></div>
-  </div>
-  <table class="plain">
-    <tr><th>Quién</th><th>Cuándo actúa</th></tr>
-    <tr><td>Arquitecto</td><td>Escribe la especificación de una función en el <b>estado compartido</b>.</td></tr>
-    <tr><td>Programador</td><td>Al <b>detectar una especificación nueva</b>, escribe el código.</td></tr>
-    <tr><td>Tester</td><td>Al <b>detectar código nuevo</b>, escribe y ejecuta las pruebas.</td></tr>
-    <tr><td>Programador (otra vez)</td><td>Si el Tester <b>publica errores</b>, los corrige automáticamente.</td></tr>
-  </table>
-  <p class="note">Nadie dice "ahora vos, ahora vos". El flujo es <b>reactivo y dinámico</b>: cada uno responde a lo que ve.</p>
-</section>
-
-<!-- 10 · Cooperativa: ventajas y riesgo -->
-<section class="slide">
-  <h2>Cooperativa: ventajas y el gran riesgo</h2>
-  <table class="plain">
-    <tr><th>Ventaja</th><th>Explicación</th></tr>
-    <tr><td>Resiliencia</td><td><b>No hay un punto único de fallo.</b> Si un agente se cae, los otros siguen con tareas paralelas.</td></tr>
-    <tr><td>Escalabilidad orgánica</td><td>Es más fácil sumar agentes que "escuchen" eventos, <b>sin reconfigurar</b> un orquestador central.</td></tr>
-    <tr><td>Adaptabilidad</td><td>Ideal cuando el <b>orden de las tareas no se puede predecir</b>.</td></tr>
-  </table>
-  <div class="card bad">
-    <span class="tag bad">el gran riesgo: caos emergente</span>
-    <p class="small">Sin supervisión, los agentes pueden entrar en <b>bucles infinitos</b> (el programador cambia algo, el tester falla, el programador vuelve a cambiar...) o producir resultados <b>inconsistentes</b>. Y <b>depurar</b> es mucho más difícil: no hay un rastro lineal de ejecución.</p>
-  </div>
-  <p class="note">Como un grupo de trabajo sin coordinador: ágil cuando todos saben qué hacer, caótico cuando dos personas se pisan.</p>
-</section>
-
-<!-- 11 · Comparativa -->
-<section class="slide">
-  <h2>¿Cuál elegir?</h2>
-  <div class="grid">
-    <div class="card">
-      <h3>Elegí jerarquía cuando...</h3>
-      <ul class="small">
-        <li>El flujo de trabajo es <b>determinista</b> o casi: se sabe qué pasos hay.</li>
-        <li>La <b>seguridad es crítica</b> y necesitás un validador final que revise todo antes de mostrarlo.</li>
-        <li>Usás <b>modelos de distinto tamaño</b>: un supervisor "inteligente" y caro que controla a muchos workers rápidos y baratos.</li>
-      </ul>
-    </div>
-    <div class="card">
-      <h3>Elegí colaboración cuando...</h3>
-      <ul class="small">
-        <li>El problema es <b>exploratorio</b>: una investigación de mercado donde no sabés qué vas a encontrar.</li>
-        <li>Los agentes trabajan en <b>paralelo masivo</b> sobre los mismos datos.</li>
-        <li>Es un sistema de <b>tiempo real</b>, donde la latencia de pasar siempre por un supervisor sería inaceptable.</li>
-      </ul>
-    </div>
-  </div>
-  <table>
-    <tr><th></th><th>Jerarquía</th><th>Colaboración</th></tr>
-    <tr><td>Te da</td><td>Orden, seguridad y trazabilidad</td><td>Flexibilidad, velocidad y resiliencia</td></tr>
-    <tr><td>Te cuesta</td><td>Un cuello de botella</td><td>Depuración más compleja</td></tr>
-  </table>
-  <p class="note">La mejor topología <b>no es la más compleja</b>: es la <b>más simple</b> que resuelve el problema de negocio con la menor latencia y el menor costo.</p>
-</section>
-
-<!-- 12 · Errores comunes -->
-<section class="slide">
-  <h2>Errores comunes al diseñar sistemas multi-agente</h2>
-  <table class="plain">
-    <tr><th>Error</th><th>Qué pasa</th><th>Cómo evitarlo</th></tr>
-    <tr><td>El "supervisor todólogo"</td><td>El supervisor termina <b>haciendo el trabajo</b> de los especialistas: se satura y se pierde la ventaja de especializar.</td><td>El supervisor <b>coordina</b>; el especialista <b>ejecuta</b>. Su prompt solo decide quién sigue.</td></tr>
-    <tr><td>Falta de contratos de interfaz</td><td>Cada agente devuelve los datos <b>con otra forma</b>, y el siguiente no los entiende.</td><td>Definir con <b>Pydantic</b> qué entrega y qué recibe cada agente.</td></tr>
-    <tr><td>El bucle infinito de corrección</td><td>Un agente corrige, el otro rechaza, y así <b>para siempre</b>, gastando tokens.</td><td>Un <b>contador de pasos</b>, un <code>recursion_limit</code> y un criterio claro de "suficiente".</td></tr>
-  </table>
-  <p class="note">Diseñar un sistema multi-agente es diseñar una <b>organización digital</b>: roles claros, formas de comunicarse acordadas y reglas para cortar una discusión.</p>
-</section>
-
-<!-- 13 · Patrón Supervisor -->
-<section class="slide">
-  <span class="tag" style="align-self:flex-start">Patrón Supervisor</span>
-  <h2>El patrón Supervisor: delegación dinámica</h2>
-  <p>Con cada agente nuevo, la complejidad crece. Si conectamos <b>todos con todos</b>, el ruido y la falta de control vuelven al sistema impredecible.</p>
-  <div class="card">
-    <h3>📰 Una redacción de noticias</h3>
-    <p class="small">Hay reporteros (investigan) y redactores (escriben). No se mandan mails entre ellos de forma caótica: hay un <b>editor jefe</b> que recibe la noticia, decide quién investiga, revisa el borrador y aprueba la publicación.</p>
-  </div>
-  <p>En <b>LangGraph</b>, el Supervisor es un <b>nodo central</b> que hace tres cosas:</p>
-  <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
-    <div class="card"><h3>1. Analiza el estado</h3><p class="small">Lee el historial de mensajes para entender <b>qué se hizo</b> hasta ahora.</p></div>
-    <div class="card"><h3>2. Decide la ruta</h3><p class="small">Elige qué especialista es el <b>más apto</b> para el paso siguiente.</p></div>
-    <div class="card"><h3>3. Valida el progreso</h3><p class="small">Es el <b>control de calidad</b>: puede pedirle a un agente que repita su tarea.</p></div>
-  </div>
-</section>
-
-<!-- 14 · Supervisor en LangGraph -->
-<section class="slide">
-  <h2>El Supervisor en LangGraph</h2>
-  <div class="card" style="padding:1vh 1vw">
-    <svg class="viz anim" style="max-height:33vh" viewBox="60 20 720 250" role="img" aria-label="Animación del patrón supervisor: la ejecución va de START al supervisor, baja al Analista, vuelve al supervisor, baja al Escritor, vuelve al supervisor y termina en END. Al lado del supervisor se ve cómo cambia el valor de next">
-      <defs><marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path class="ah c" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-      <rect class="box" x="75" y="40" width="90" height="40" rx="20"/><text class="b" x="120" y="66" text-anchor="middle">START</text>
-      <line class="arr" x1="169" y1="60" x2="372" y2="60" marker-end="url(#ah6)"/>
-      <line class="wire" x1="400" y1="90" x2="250" y2="170"/><line class="wire" x1="500" y1="90" x2="650" y2="170"/>
-      <line class="arr" x1="450" y1="94" x2="450" y2="216" marker-end="url(#ah6)"/>
-      <rect class="box o" x="380" y="30" width="140" height="60" rx="12"/><text class="wt" x="450" y="66" text-anchor="middle">supervisor</text>
-      <rect class="box m" x="150" y="170" width="140" height="60" rx="12"/><text class="b" x="220" y="206" text-anchor="middle">Analista</text>
-      <rect class="box m" x="610" y="170" width="140" height="60" rx="12"/><text class="b" x="680" y="206" text-anchor="middle">Escritor</text>
-      <rect class="box" x="405" y="222" width="90" height="40" rx="20"/><text class="b" x="450" y="248" text-anchor="middle">END</text>
-      <text class="sm" x="540" y="46">el supervisor decide:</text>
-      <text class="mono w1" x="540" y="70">next = "Analista"</text><text class="mono w2" x="540" y="70">next = "Escritor"</text><text class="mono w3" x="540" y="70">next = "FINALIZAR"</text>
-      <circle class="tok tok7" cx="409" cy="224" r="9" style="--x0:-330px;--y0:-182px;--x1:-25px;--y1:-192px;--x2:-255px;--y2:-52px;--x3:205px;--y3:-52px"/>
-    </svg>
-    <p class="cap">La animación se repite sola · El punto es la ejecución: siempre vuelve al supervisor</p>
-  </div>
-<pre><span class="c"># Los especialistas SIEMPRE le devuelven el control al supervisor</span>
-workflow.<span class="f">add_edge</span>(<span class="s">"Analista"</span>, <span class="s">"supervisor"</span>)
-workflow.<span class="f">add_edge</span>(<span class="s">"Escritor"</span>, <span class="s">"supervisor"</span>)
-
-<span class="c"># El supervisor NO tiene ruta fija: lo que decidió define adónde va el flujo</span>
-workflow.<span class="f">add_conditional_edges</span>(
-    <span class="s">"supervisor"</span>,
-    <span class="k">lambda</span> s: s[<span class="s">"next"</span>],
-    {<span class="s">"Analista"</span>: <span class="s">"Analista"</span>, <span class="s">"Escritor"</span>: <span class="s">"Escritor"</span>, <span class="s">"FINALIZAR"</span>: END})</pre>
-  <table class="plain">
-    <tr><th>Por qué usarlo</th><th>Explicación</th></tr>
-    <tr><td>Especialización de modelos</td><td>Un modelo <b>caro</b> para el supervisor y modelos <b>livianos</b> para los especialistas.</td></tr>
-    <tr><td>Escalabilidad</td><td>Sumar una función nueva es <b>crear un nodo</b> y registrarlo en las opciones del supervisor.</td></tr>
-    <tr><td>Recuperación de errores</td><td>Si un agente falla, el supervisor puede <b>reintentar o cambiar de estrategia</b>.</td></tr>
-  </table>
-  <p class="note"><b>Recordá:</b> el supervisor coordina, el especialista ejecuta. Si tu supervisor está escribiendo código, la arquitectura está perdiendo la ventaja de la especialización.</p>
-</section>
-
-<!-- 15 · Ejercicio 1: consigna -->
-<section class="slide">
-  <h2>Ejercicio 1: qué tenés que hacer</h2>
-  <p><b>Objetivo:</b> armar un sistema multi-agente donde un <b>supervisor</b> decide, en cada paso, <b>qué especialista trabaja</b> y <b>cuándo terminar</b>.</p>
-  <table class="plain">
-    <tr><th>Paso</th><th>Qué hacer</th></tr>
-    <tr><td>1</td><td>En <code>AgentState</code>, definir <code>messages: Annotated[list[BaseMessage], add_messages]</code> y <code>next: str</code>.</td></tr>
-    <tr><td>2</td><td>En <code>supervisor_node</code>, pedirle al LLM una salida estructurada con <code>with_structured_output</code> de un <code>TypedDict</code> con el campo <code>next_agent: Literal["Analista", "Escritor", "FINALIZAR"]</code>. En el prompt de sistema, indicar el orden: primero el Analista, después el Escritor y FINALIZAR cuando el informe esté listo. Devolver <code>{"next": ...}</code>.</td></tr>
-    <tr><td>3</td><td>Agregar los nodos <code>"supervisor"</code>, <code>"Analista"</code> y <code>"Escritor"</code>, y marcar <code>"supervisor"</code> como punto de entrada.</td></tr>
-    <tr><td>4</td><td>Agregar las aristas <code>Analista → supervisor</code> y <code>Escritor → supervisor</code>, y la arista condicional desde <code>"supervisor"</code>: <code>lambda s: s["next"]</code>, con el mapa <code>{"Analista": "Analista", "Escritor": "Escritor", "FINALIZAR": END}</code>.</td></tr>
-    <tr><td>5</td><td>Compilar el grafo y ejecutarlo con <code>astream</code> y el mensaje <code>"Necesito un reporte sobre ventas."</code>.</td></tr>
-  </table>
-  <p class="note"><b>Qué necesitás:</b> la variable de entorno <code>OPENAI_API_KEY</code> (el supervisor usa un LLM) y <code>pip install langgraph langchain-openai</code>. Los nodos especialistas ya vienen implementados.</p>
-</section>
-
-<!-- 16 · Ejercicio 1: salida -->
-<section class="slide">
-  <h2>Ejercicio 1: qué deberías ver</h2>
-<pre style="white-space:pre-wrap">[supervisor] decide -&gt; Analista
-[Analista] ANÁLISIS: las ventas crecieron 15% respecto del trimestre anterior.
-[supervisor] decide -&gt; Escritor
-[Escritor] INFORME FINAL: las ventas del trimestre crecieron 15%.
-[supervisor] decide -&gt; FINALIZAR</pre>
-  <div class="flow">
-    <div class="node o">supervisor</div><span class="arrow">→</span>
-    <div class="node m">Analista</div><span class="arrow">→</span>
-    <div class="node o">supervisor</div><span class="arrow">→</span>
-    <div class="node m">Escritor</div><span class="arrow">→</span>
-    <div class="node o">supervisor</div><span class="arrow">→</span>
-    <div class="node">fin</div>
-  </div>
-  <ul class="small">
-    <li>El supervisor aparece <b>tres veces</b>: decide al principio y después de cada especialista.</li>
-    <li>Los especialistas <b>nunca se hablan entre sí</b>: todo pasa por el supervisor.</li>
-  </ul>
-  <p class="note"><b>¿El grafo entra en un bucle?</b> El prompt del supervisor no deja claro <b>cuándo responder FINALIZAR</b>. Con <code>recursion_limit</code>, el bucle se corta con un error en vez de gastar tokens sin fin.</p>
-</section>
-
-<!-- 17 · Ejercicio 1: solución -->
-<section class="slide scroll">
-  <h2>Ejercicio 1: solución completa y comentada</h2>
-  <div class="grid" style="grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);align-items:stretch">
-    <div class="card" style="padding:1vh .8vw"><span class="tag">Código completo · necesita OPENAI_API_KEY</span>
-<pre><span class="c"># =====================================================================</span>
-<span class="c"># EJERCICIO 1: patrón Supervisor (delegación dinámica)</span>
-<span class="c"># =====================================================================</span>
-<span class="c"># Antes de correrlo (una sola vez), en la terminal:</span>
-<span class="c">#     pip install langgraph langchain-openai</span>
-<span class="c"># y guardá tu clave en la variable de entorno OPENAI_API_KEY.</span>
-<span class="c"># =====================================================================</span>
-<span class="k">import</span> asyncio
-<span class="k">from</span> typing <span class="k">import</span> Annotated, Literal, TypedDict
-<span class="k">from</span> langchain_openai <span class="k">import</span> ChatOpenAI
-<span class="k">from</span> langgraph.graph <span class="k">import</span> StateGraph, END
-<span class="k">from</span> langchain_core.messages <span class="k">import</span> BaseMessage, HumanMessage, AIMessage, SystemMessage
-<span class="k">from</span> langgraph.graph.message <span class="k">import</span> add_messages
-
-
-<span class="c"># ---------------------------------------------------------------------</span>
-<span class="c"># PASO 1: el estado global, compartido por todos los agentes</span>
-<span class="c"># ---------------------------------------------------------------------</span>
-<span class="k">class</span> <span class="f">AgentState</span>(TypedDict):
-    <span class="c"># El historial: add_messages hace que se acumule en vez de pisarse</span>
-    messages: Annotated[list[BaseMessage], add_messages]
-    <span class="c"># A quién le toca ahora. Lo escribe SOLO el supervisor.</span>
-    next: str
-
-
-<span class="c"># ---------------------------------------------------------------------</span>
-<span class="c"># PASO 2: el Supervisor. Coordina; no hace el trabajo de nadie.</span>
-<span class="c"># ---------------------------------------------------------------------</span>
-<span class="c"># La forma EXACTA de su respuesta. Literal limita los valores posibles:</span>
-<span class="c"># el LLM no puede inventar un agente que no existe.</span>
-<span class="k">class</span> <span class="f">Route</span>(TypedDict):
-    next_agent: Literal[<span class="s">"Analista"</span>, <span class="s">"Escritor"</span>, <span class="s">"FINALIZAR"</span>]
-
-<span class="c"># El prompt tiene que dejar MUY claro el orden y cuándo terminar.</span>
-<span class="c"># Si es ambiguo, el grafo entra en un bucle.</span>
-SUPERVISOR_PROMPT = (
-    <span class="s">"Sos el supervisor de un equipo con dos especialistas: Analista y Escritor.\n"</span>
-    <span class="s">"Mirá la conversación y decidí quién trabaja ahora:\n"</span>
-    <span class="s">"1. Si todavía no hay un análisis, respondé 'Analista'.\n"</span>
-    <span class="s">"2. Si ya hay un análisis pero no hay informe, respondé 'Escritor'.\n"</span>
-    <span class="s">"3. Si el informe ya está escrito, respondé 'FINALIZAR'.\n"</span>
-    <span class="s">"No hagas vos el trabajo: solo decidí quién sigue."</span>
-)
-
-llm = ChatOpenAI(model=<span class="s">"gpt-4o-mini"</span>, temperature=<span class="w">0</span>)
-<span class="c"># with_structured_output obliga al LLM a responder con la forma de Route</span>
-router = llm.<span class="f">with_structured_output</span>(Route)
-
-<span class="k">def</span> <span class="f">supervisor_node</span>(state: AgentState):
-    <span class="c"># Le pasamos las instrucciones + todo el historial</span>
-    decision = router.invoke([SystemMessage(content=SUPERVISOR_PROMPT)] + state[<span class="s">"messages"</span>])
-    <span class="c"># Devuelve solo el campo "next": no agrega mensajes al historial</span>
-    <span class="k">return</span> {<span class="s">"next"</span>: decision[<span class="s">"next_agent"</span>]}
-
-
-<span class="c"># ---------------------------------------------------------------------</span>
-<span class="c"># Nodos especialistas (simulados: en un sistema real, cada uno sería</span>
-<span class="c"># un agente con su propio LLM y sus herramientas)</span>
-<span class="c"># ---------------------------------------------------------------------</span>
-<span class="k">def</span> <span class="f">analyst_node</span>(state: AgentState):
-    <span class="k">return</span> {<span class="s">"messages"</span>: [AIMessage(
-        content=<span class="s">"ANÁLISIS: las ventas crecieron 15% respecto del trimestre anterior."</span>,
-        name=<span class="s">"Analista"</span>)]}       <span class="c"># name deja registrado QUIÉN aportó cada mensaje</span>
-
-<span class="k">def</span> <span class="f">writer_node</span>(state: AgentState):
-    <span class="k">return</span> {<span class="s">"messages"</span>: [AIMessage(
-        content=<span class="s">"INFORME FINAL: las ventas del trimestre crecieron 15%."</span>,
-        name=<span class="s">"Escritor"</span>)]}
-
-
-<span class="c"># ---------------------------------------------------------------------</span>
-<span class="c"># PASOS 3 y 4: el grafo</span>
-<span class="c"># ---------------------------------------------------------------------</span>
-workflow = StateGraph(AgentState)
-workflow.<span class="f">add_node</span>(<span class="s">"supervisor"</span>, supervisor_node)
-workflow.<span class="f">add_node</span>(<span class="s">"Analista"</span>, analyst_node)
-workflow.<span class="f">add_node</span>(<span class="s">"Escritor"</span>, writer_node)
-
-<span class="c"># Todo empieza por el supervisor</span>
-workflow.<span class="f">set_entry_point</span>(<span class="s">"supervisor"</span>)
-
-<span class="c"># Cada especialista, al terminar, le devuelve el control al supervisor</span>
-workflow.<span class="f">add_edge</span>(<span class="s">"Analista"</span>, <span class="s">"supervisor"</span>)
-workflow.<span class="f">add_edge</span>(<span class="s">"Escritor"</span>, <span class="s">"supervisor"</span>)
-
-<span class="c"># Arista condicional: lee state["next"] y lo traduce a un nodo destino</span>
-workflow.<span class="f">add_conditional_edges</span>(
-    <span class="s">"supervisor"</span>,
-    <span class="k">lambda</span> s: s[<span class="s">"next"</span>],
-    {<span class="s">"Analista"</span>: <span class="s">"Analista"</span>, <span class="s">"Escritor"</span>: <span class="s">"Escritor"</span>, <span class="s">"FINALIZAR"</span>: END},
-)
-
-<span class="c"># PASO 5: compilar</span>
-app = workflow.<span class="f">compile</span>()
-
-
-<span class="k">async def</span> <span class="f">main</span>():
-    inputs = {<span class="s">"messages"</span>: [HumanMessage(content=<span class="s">"Necesito un reporte sobre ventas."</span>)]}
-
-    <span class="c"># astream entrega un paso cada vez que un nodo termina.</span>
-    <span class="c"># recursion_limit: techo de pasos, por si el supervisor entra en bucle.</span>
-    <span class="k">async for</span> step <span class="k">in</span> app.<span class="f">astream</span>(inputs, {<span class="s">"recursion_limit"</span>: <span class="w">10</span>}):
-        <span class="c"># Cada paso es un dict: {nombre_del_nodo: lo_que_actualizó}</span>
-        <span class="k">for</span> node, update <span class="k">in</span> step.items():
-            <span class="k">if</span> node == <span class="s">"supervisor"</span>:
-                <span class="f">print</span>(f<span class="s">"[supervisor] decide -&gt; {update['next']}"</span>)
-            <span class="k">else</span>:
-                <span class="f">print</span>(f<span class="s">"[{node}] {update['messages'][-1].content}"</span>)
-
-
-<span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
-    asyncio.run(main())</pre>
-    </div>
-  </div>
-</section>
-
-<!-- 18 · Por qué asyncio -->
-<section class="slide">
-  <span class="tag" style="align-self:flex-start">Estado compartido</span>
-  <h2>Comunicación asíncrona entre agentes</h2>
-  <p>En un sistema multi-agente, comunicarse no es solo "mandar un mensaje": es lograr que todos trabajen sobre una <b>versión válida y actualizada de la realidad</b>.</p>
-  <div class="grid">
-    <div class="card bad">
-      <span class="tag bad">5 agentes, uno después del otro</span>
-      <p class="small">Los LLM son lentos: cada llamada puede tardar varios segundos. En forma síncrona, el tiempo total es <b>la suma</b> de todas las esperas.</p>
-    </div>
-    <div class="card ok">
-      <span class="tag ok">con asyncio</span>
-      <p class="small">Mientras un agente espera la respuesta de una API, el orquestador <b>sigue trabajando</b>.</p>
-    </div>
-  </div>
-  <p>Mientras un agente espera, el orquestador puede:</p>
-  <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
-    <div class="card"><h3>📥 Procesar</h3><p class="small">los resultados de <b>otros agentes</b>.</p></div>
-    <div class="card"><h3>💾 Escribir</h3><p class="small">en la <b>base de datos vectorial</b>.</p></div>
-    <div class="card"><h3>🌊 Responder</h3><p class="small">a la interfaz de usuario con <b>streaming</b>.</p></div>
-  </div>
-  <p class="note">Es lo que vimos en la clase 1: el tiempo se va en <b>esperar</b>, y <code>asyncio</code> aprovecha esas esperas.</p>
-</section>
-
-<!-- 19 · De diccionarios a esquemas -->
-<section class="slide">
-  <h2>De diccionarios sueltos a contratos</h2>
-  <p>Si <b>cualquier agente puede modificar cualquier parte</b> del estado, aparecen las <b>condiciones de carrera</b> (<i>race conditions</i>).</p>
-  <div class="card bad">
-    <span class="tag bad">condición de carrera</span>
-    <p class="small">El agente B <b>pisa</b> lo que el agente A acaba de calcular, basándose en datos viejos. Como dos personas editando la misma celda de una planilla a la vez: gana el último que guarda, y el trabajo del otro se pierde.</p>
-  </div>
-  <div class="grid">
-    <div class="card ok">
-      <span class="tag ok">estrategia 1</span>
-      <h3>Aislamiento de escritura</h3>
-      <p class="small">Cada agente es dueño de <b>una "parcela"</b> del estado. El investigador solo escribe en <code>researcher_output</code>; el revisor, solo en <code>reviewer_output</code>.</p>
-    </div>
-    <div class="card ok">
-      <span class="tag ok">estrategia 2</span>
-      <h3>Validación con Pydantic</h3>
-      <p class="small">Antes de "inyectar" datos al estado, se validan contra un modelo. Si el LLM alucina una fecha mal formada o un score fuera de rango, el error se <b>captura en el momento</b>.</p>
-    </div>
-  </div>
-<pre><span class="k">class</span> <span class="f">ResearchArtifact</span>(BaseModel):            <span class="c"># el "contrato" de lo que entrega el investigador</span>
-    topic: str
-    findings: List[str]
-    confidence_score: float = Field(<span class="w">ge=0, le=1</span>)  <span class="c"># entre 0 y 1, o no entra al estado</span></pre>
-</section>
-
-<!-- 20 · Consistencia eventual y errores -->
-<section class="slide">
-  <h2>Consistencia eventual y errores comunes</h2>
-  <div class="card">
-    <h3>⏳ Consistencia eventual</h3>
-    <p class="small">En un sistema asíncrono se acepta que, por unos milisegundos, algún agente vea una versión <b>un poco vieja</b> del estado. Tarde o temprano, todos ven lo mismo. En LangGraph esto se maneja con el <b>flujo de nodos</b>: un nodo solo se ejecuta cuando los nodos de los que depende <b>ya terminaron de escribir</b>.</p>
-  </div>
-  <table class="plain">
-    <tr><th>Error</th><th>Qué pasa</th><th>Qué hacer</th></tr>
-    <tr><td>Estado mutable compartido</td><td>Usar una <b>lista global</b> de Python y hacerle <code>.append()</code> desde varias funciones <code>async</code>. Falla en entornos distribuidos o con mucha concurrencia.</td><td>Usar siempre el <b>mecanismo del grafo</b>: cada nodo <b>devuelve</b> su actualización del estado.</td></tr>
-    <tr><td>No manejar excepciones en los nodos</td><td>Si un nodo asíncrono falla y nadie lo captura, el sistema puede quedar <b>"en el limbo"</b>, bloqueado.</td><td><b>Validar</b> lo que devuelve el LLM antes de retornarlo al grafo, dentro de un <code>try</code>.</td></tr>
-  </table>
-  <p class="note">La regla: los nodos <b>no se pasan cosas por atrás</b>. Todo lo que comparten viaja por el estado del grafo, con un formato acordado.</p>
-</section>
-
-<!-- 21 · Ejercicio 2: consigna -->
-<section class="slide">
-  <h2>Ejercicio 2: qué tenés que hacer</h2>
-  <p><b>Objetivo:</b> que dos agentes <b>compartan información</b> a través del estado del grafo, con datos <b>validados por Pydantic</b> y <b>sin pisarse</b> entre sí.</p>
-  <table class="plain">
-    <tr><th>Paso</th><th>Qué hacer</th></tr>
-    <tr><td>1</td><td>Definir <code>ResearchArtifact</code> (<code>topic: str</code>, <code>findings: List[str]</code>, <code>confidence_score: float = Field(ge=0, le=1)</code>) y <code>ReviewArtifact</code> (<code>is_approved: bool</code>, <code>feedback: str</code>).</td></tr>
-    <tr><td>2</td><td>En <code>AgentState</code>, agregar <code>researcher_output: Optional[ResearchArtifact]</code> y <code>reviewer_output: Optional[ReviewArtifact]</code>.</td></tr>
-    <tr><td>3</td><td><code>researcher_node</code>: simular la investigación con <code>await asyncio.sleep(1)</code>, crear un <code>ResearchArtifact</code> y devolver <b>solo</b> <code>{"researcher_output": ...}</code>.</td></tr>
-    <tr><td>4</td><td><code>reviewer_node</code>: leer <code>researcher_output</code>. Si <code>confidence_score &gt; 0.8</code>, aprobar; si no, rechazar con un feedback. Si no hay datos, <code>is_approved=False</code>. Devolver <b>solo</b> <code>{"reviewer_output": ...}</code>.</td></tr>
-    <tr><td>5</td><td>Agregar los nodos <code>"investigador"</code> y <code>"revisor"</code> y armar el flujo: entrada en <code>investigador</code>, después <code>revisor</code>, después <code>END</code>. En <code>run_example</code>, recorrer <code>app.astream(initial_state)</code> e imprimir qué nodo terminó.</td></tr>
-  </table>
-  <p class="note">No hace falta ninguna API key: la investigación está simulada. Solo <code>pip install langgraph pydantic</code>.</p>
-</section>
-
-<!-- 22 · Ejercicio 2: salida -->
-<section class="slide">
-  <h2>Ejercicio 2: qué deberías ver</h2>
-  <div class="grid">
-    <div class="card ok">
-      <span class="tag ok">con confidence_score = 0.9</span>
-<pre style="white-space:pre-wrap">--- Investigando: Sistemas Multi-Agente ---
-Nodo 'investigador' finalizado.
---- Revisando resultados ---
-Nodo 'revisor' finalizado.
-Aprobado: True | Feedback: Investigación sólida.</pre>
-    </div>
-    <div class="card bad">
-      <span class="tag bad">con confidence_score = 1.5</span>
-<pre style="white-space:pre-wrap">--- Investigando: Sistemas Multi-Agente ---
-ValidationError manejado: Input should be less than or equal to 1
-Nodo 'investigador' finalizado.
---- Revisando resultados ---
-Nodo 'revisor' finalizado.
-Aprobado: False | Feedback: No hay datos de investigación.</pre>
-    </div>
-  </div>
-  <ul class="small">
-    <li>Cada nodo escribe <b>solo su parte</b> del estado: el investigador nunca toca <code>reviewer_output</code>, ni al revés.</li>
-    <li>El revisor <b>lee</b> lo que dejó el investigador: así se comunican, sin llamarse entre sí.</li>
-    <li>Con <code>1.5</code>, Pydantic rechaza el dato y aparece un <code>ValidationError</code> <b>manejado</b>: el programa no se corta, y el revisor informa que no hay datos.</li>
-  </ul>
-</section>
-
-<!-- 23 · Ejercicio 2: solución -->
-<section class="slide scroll">
-  <h2>Ejercicio 2: solución completa y comentada</h2>
-  <div class="grid" style="grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);align-items:stretch">
-    <div class="card" style="padding:1vh .8vw"><span class="tag">Código completo · copiá, pegá y corré · sin API keys</span>
-<pre><span class="c"># =====================================================================</span>
-<span class="c"># EJERCICIO 2: estado compartido con contratos Pydantic</span>
-<span class="c"># =====================================================================</span>
-<span class="c"># Antes de correrlo (una sola vez), en la terminal:</span>
-<span class="c">#     pip install langgraph pydantic</span>
-<span class="c"># =====================================================================</span>
-<span class="k">from</span> typing <span class="k">import</span> Annotated, TypedDict, List, Optional
-<span class="k">from</span> pydantic <span class="k">import</span> BaseModel, Field, ValidationError
-<span class="k">from</span> langgraph.graph <span class="k">import</span> StateGraph, END
-<span class="k">import</span> asyncio
-
-<span class="c"># Para probar la validación, cambiá este valor a 1.5</span>
-CONFIDENCE = <span class="w">0.9</span>
-
-
-<span class="c"># ---------------------------------------------------------------------</span>
-<span class="c"># PASO 1: los "contratos" de lo que entrega cada agente</span>
-<span class="c"># ---------------------------------------------------------------------</span>
-<span class="k">class</span> <span class="f">ResearchArtifact</span>(BaseModel):
-    topic: str
-    findings: List[str]                           <span class="c"># los hallazgos, como lista de textos</span>
-    confidence_score: float = Field(ge=<span class="w">0</span>, le=<span class="w">1</span>)   <span class="c"># entre 0 y 1; si no, ValidationError</span>
-
-<span class="k">class</span> <span class="f">ReviewArtifact</span>(BaseModel):
-    is_approved: bool
-    feedback: str
-
-
-<span class="c"># ---------------------------------------------------------------------</span>
-<span class="c"># PASO 2: el estado compartido. Cada agente tiene SU "parcela".</span>
-<span class="c"># ---------------------------------------------------------------------</span>
-<span class="k">class</span> <span class="f">AgentState</span>(TypedDict):
-    topic: str
-    <span class="c"># Optional = puede estar vacío (None) hasta que el agente trabaje</span>
-    researcher_output: Optional[ResearchArtifact]   <span class="c"># solo escribe el investigador</span>
-    reviewer_output: Optional[ReviewArtifact]       <span class="c"># solo escribe el revisor</span>
-
-
-<span class="c"># ---------------------------------------------------------------------</span>
-<span class="c"># PASO 3: nodo investigador (asíncrono)</span>
-<span class="c"># ---------------------------------------------------------------------</span>
-<span class="k">async def</span> <span class="f">researcher_node</span>(state: AgentState):
-    <span class="f">print</span>(f<span class="s">"--- Investigando: {state['topic']} ---"</span>)
-    <span class="c"># Simula el tiempo de una búsqueda o una llamada a un LLM, sin bloquear</span>
-    <span class="k">await</span> asyncio.sleep(<span class="w">1</span>)
-
-    <span class="k">try</span>:
-        <span class="c"># 1. Crear el artefacto: Pydantic valida los datos ACÁ,</span>
-        <span class="c">#    antes de que entren al estado compartido</span>
-        artifact = ResearchArtifact(
-            topic=state[<span class="s">"topic"</span>],
-            findings=[<span class="s">"Los agentes especializados reducen el ruido"</span>,
-                      <span class="s">"Un supervisor centraliza el control"</span>],
-            confidence_score=CONFIDENCE)
-    <span class="k">except</span> ValidationError <span class="k">as</span> e:
-        <span class="c"># Error manejado: avisamos y dejamos la parcela vacía.</span>
-        <span class="c"># El programa sigue; no queda "en el limbo".</span>
-        <span class="f">print</span>(f<span class="s">"ValidationError manejado: {e.errors()[0]['msg']}"</span>)
-        <span class="k">return</span> {<span class="s">"researcher_output"</span>: <span class="k">None</span>}
-
-    <span class="c"># 2. Devolver SOLO nuestra parte del estado</span>
-    <span class="k">return</span> {<span class="s">"researcher_output"</span>: artifact}
-
-
-<span class="c"># ---------------------------------------------------------------------</span>
-<span class="c"># PASO 4: nodo revisor (lee lo que dejó el investigador)</span>
-<span class="c"># ---------------------------------------------------------------------</span>
-<span class="k">async def</span> <span class="f">reviewer_node</span>(state: AgentState):
-    <span class="f">print</span>(<span class="s">"--- Revisando resultados ---"</span>)
-    research = state.get(<span class="s">"researcher_output"</span>)
-
-    <span class="k">if</span> research <span class="k">is None</span>:
-        <span class="c"># No hay datos para revisar</span>
-        review = ReviewArtifact(is_approved=<span class="k">False</span>, feedback=<span class="s">"No hay datos de investigación."</span>)
-    <span class="k">elif</span> research.confidence_score &gt; <span class="w">0.8</span>:
-        review = ReviewArtifact(is_approved=<span class="k">True</span>, feedback=<span class="s">"Investigación sólida."</span>)
-    <span class="k">else</span>:
-        review = ReviewArtifact(
-            is_approved=<span class="k">False</span>,
-            feedback=f<span class="s">"Confianza baja ({research.confidence_score}): hace falta más evidencia."</span>)
-
-    <span class="c"># Devuelve SOLO su parte: nunca toca researcher_output</span>
-    <span class="k">return</span> {<span class="s">"reviewer_output"</span>: review}
-
-
-<span class="c"># ---------------------------------------------------------------------</span>
-<span class="c"># PASO 5: el grafo. investigador -&gt; revisor -&gt; END</span>
-<span class="c"># ---------------------------------------------------------------------</span>
-workflow = StateGraph(AgentState)
-workflow.<span class="f">add_node</span>(<span class="s">"investigador"</span>, researcher_node)
-workflow.<span class="f">add_node</span>(<span class="s">"revisor"</span>, reviewer_node)
-
-workflow.<span class="f">set_entry_point</span>(<span class="s">"investigador"</span>)
-<span class="c"># Esta arista garantiza el orden: el revisor corre recién cuando el</span>
-<span class="c"># investigador terminó de escribir su parte.</span>
-workflow.<span class="f">add_edge</span>(<span class="s">"investigador"</span>, <span class="s">"revisor"</span>)
-workflow.<span class="f">add_edge</span>(<span class="s">"revisor"</span>, END)
-
-app = workflow.<span class="f">compile</span>()
-
-
-<span class="k">async def</span> <span class="f">run_example</span>():
-    initial_state = {
-        <span class="s">"topic"</span>: <span class="s">"Sistemas Multi-Agente"</span>,
-        <span class="s">"researcher_output"</span>: <span class="k">None</span>,
-        <span class="s">"reviewer_output"</span>: <span class="k">None</span>,
-    }
-    review = <span class="k">None</span>
-    <span class="c"># astream entrega un paso cada vez que un nodo termina</span>
-    <span class="k">async for</span> step <span class="k">in</span> app.<span class="f">astream</span>(initial_state):
-        <span class="k">for</span> node, update <span class="k">in</span> step.items():
-            <span class="f">print</span>(f<span class="s">"Nodo '{node}' finalizado."</span>)
-            <span class="k">if</span> node == <span class="s">"revisor"</span>:
-                review = update[<span class="s">"reviewer_output"</span>]
-
-    <span class="f">print</span>(f<span class="s">"Aprobado: {review.is_approved} | Feedback: {review.feedback}"</span>)
-
-
-<span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
-    asyncio.run(run_example())</pre>
-    </div>
-  </div>
-</section>
-
-<!-- 24 · Resumen -->
-<section class="slide">
-  <h2>Resumen de la clase</h2>
-  <ul>
-    <li>Cuando un problema desborda a un solo agente, se reparte entre <b>especialistas</b>: un sistema multi-agente.</li>
-    <li>La <b>topología</b> define quién manda, cómo se reparte el estado y cómo se comunican.</li>
-    <li><b>Jerarquía:</b> orden, seguridad y trazabilidad, a costa de un <b>cuello de botella</b>.</li>
-    <li><b>Colaboración:</b> flexibilidad, velocidad y resiliencia, a costa de una <b>depuración más difícil</b>.</li>
-    <li><b>Patrón Supervisor:</b> un nodo central que lee el estado, decide quién sigue y valida. Coordina; <b>no ejecuta</b>.</li>
-    <li><b>Estado compartido:</b> cada agente escribe <b>solo su parcela</b>, con datos <b>validados por Pydantic</b>.</li>
-    <li>Siempre una <b>condición de parada</b>: prompt claro, contador de pasos y <code>recursion_limit</code>.</li>
-  </ul>
-  <p class="sub">¿Preguntas?</p>
-</section>
-
-<!-- 25 · Pre-entrega 6: qué construir -->
-<section class="slide">
-  <span class="tag" style="align-self:flex-start">Pre-entrega 6</span>
-  <h2>Orquestador multi-agente especializado</h2>
-  <p>Un prototipo funcional de un <b>orquestador multi-agente de análisis e investigación</b>: procesa un pedido que requiere <b>al menos dos especialidades</b> distintas y una <b>síntesis final</b>.</p>
-  <div class="flow">
-    <div class="node">Usuario</div><span class="arrow">→</span>
-    <div class="node o">Supervisor<small>router + control de calidad</small></div><span class="arrow">⇄</span>
-    <div><div class="node m" style="margin-bottom:.5vh">Investigador<small>busca en fuentes externas</small></div><div class="node m">Analista<small>procesa los datos</small></div></div>
-    <span class="arrow">→</span><div class="node">Respuesta final</div>
-  </div>
-  <table class="plain">
-    <tr><th>Requerimiento</th><th>Qué significa</th></tr>
-    <tr><td>Topología jerárquica</td><td>Un nodo <code>Supervisor</code> que actúa como <b>router inteligente</b> y controlador de flujo.</td></tr>
-    <tr><td>Mínimo 2 especialistas</td><td>Uno de <b>búsqueda/investigación</b> (Tavily o una búsqueda sobre tu vector DB) y uno de <b>análisis/cómputo</b> (sentimiento, cálculos o validación de esquemas).</td></tr>
-    <tr><td>Estado compartido estructurado</td><td>Un <code>State</code> que permita rastrear <b>qué agente aportó qué</b>, sin perder contexto.</td></tr>
-    <tr><td>Flujo de supervisión</td><td>El supervisor decide si la tarea <b>está completa</b> o si un especialista tiene que <b>refinar</b> su resultado.</td></tr>
-  </table>
-</section>
-
-<!-- 26 · Pre-entrega 6: pasos -->
-<section class="slide">
-  <h2>Pre-entrega 6: paso a paso</h2>
-  <table class="plain">
-    <tr><th>Paso</th><th>Qué hacer</th></tr>
-    <tr><td>1 · Estado</td><td>En <code>state.py</code>, un estado que herede de <code>MessagesState</code>, con campos extra como <code>next_agent</code> o <code>task_completed</code>.</td></tr>
-    <tr><td>2 · Especialistas</td><td>En <code>agents/</code> (<code>research_agent.py</code>, <code>analyst_agent.py</code>), con <code>create_react_agent</code> o prompts propios. Cada uno con <b>herramientas acotadas</b> y al menos una funcional.</td></tr>
-    <tr><td>3 · Supervisor</td><td>Su prompt: "Dada la conversación actual, ¿quién interviene ahora, o es momento de finalizar?". Devuelve un <code>Literal</code> con los nombres de los nodos.</td></tr>
-    <tr><td>4 · Grafo</td><td>En <code>main.py</code> o <code>graph.py</code>: <code>StateGraph</code>, <code>add_node</code> por agente y aristas condicionales desde el supervisor.</td></tr>
-    <tr><td>5 · Validación</td><td>Un nodo de validación, o una <b>rúbrica</b> en el prompt del supervisor para revisar los resultados antes del <code>END</code>.</td></tr>
-    <tr><td>6 · Prueba</td><td>Una consulta que obligue a: supervisor → Investigador → supervisor → Analista → supervisor → fin.</td></tr>
-  </table>
-<pre><span class="c"># state.py — un estado que registra qué aportó cada agente</span>
-<span class="k">class</span> <span class="f">OrchestratorState</span>(MessagesState):        <span class="c"># ya trae "messages" con add_messages</span>
-    next_agent: str                             <span class="c"># lo escribe solo el supervisor</span>
-    research: Optional[ResearchArtifact]        <span class="c"># parcela del Investigador</span>
-    analysis: Optional[AnalysisArtifact]        <span class="c"># parcela del Analista</span>
-    steps: int                                  <span class="c"># contador: freno contra el bucle infinito</span></pre>
-</section>
-
-<!-- 27 · Qué entregar -->
-<section class="slide">
-  <h2>Qué tenés que entregar</h2>
-  <div class="grid">
-    <div class="card">
-      <h3>Un repositorio de GitHub con:</h3>
-      <ul class="small">
-        <li><code>state.py</code> con el esquema de datos compartido</li>
-        <li>La carpeta <code>agents/</code> con los especialistas (investigación + análisis)</li>
-        <li>El <b>grafo</b> con el nodo Supervisor (<code>main.py</code> o <code>graph.py</code>)</li>
-        <li><code>README.md</code> con el <b>diagrama Mermaid</b> del grafo (<code>graph.get_graph().draw_mermaid_png()</code>), por qué elegiste esa topología y cómo manejás los conflictos entre agentes</li>
-        <li>Un <b>video corto o notebook</b> que muestre el flujo de delegación</li>
-      </ul>
-    </div>
-    <div class="card bad">
-      <span class="tag bad">errores a evitar</span>
-      <ul class="small">
-        <li><b>El "supervisor infinito":</b> sin una condición de parada clara, el supervisor y los agentes entran en un bucle de correcciones eternas. Sumá un <b>contador de pasos</b> o un criterio estricto de "suficiencia".</li>
-        <li><b>Contaminación de contexto:</b> pasarle <b>todo el historial a todos</b> en cada turno. A veces conviene que el especialista reciba solo la instrucción puntual y el contexto necesario.</li>
-      </ul>
-    </div>
-  </div>
-  <p class="note"><b>El video o notebook es una demo, no un informe:</b> alcanza con mostrar al supervisor delegando en vivo. Y como siempre: las API keys van en un <code>.env</code> que no se sube al repo.</p>
-</section>
-
+<section class="slide cover" data-index="0">
+    <div class="slide-inner"><div class="cover-copy"><p>Construimos una aplicación RAG multiagente con prompts progresivos y checkpoints.</p><div class="chips"><span>FastAPI</span><span>OpenAI</span><span>Pinecone</span><span>LangGraph</span></div></div>
+        <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>01 / 30</span></div></div></section><section class="slide " data-index="1">
+    <div class="slide-inner"><div class="eyebrow">01 · PROYECTO INTEGRADOR</div><h1>El desafío de hoy</h1><div class="accent"></div><ul class="big-list"><li>Crear un asistente que responda preguntas usando documentos propios, no solamente conocimiento general del LLM.</li><li>Permitir que una persona cargue archivos PDF/TXT desde una interfaz web.</li><li>Procesar documentos, generar embeddings y guardarlos en una base vectorial Pinecone.</li><li>Responder consultas con RAG, mostrar fuentes y reconocer cuándo no hay evidencia suficiente.</li><li>Orquestar el trabajo mediante un Supervisor y agentes especialistas con LangGraph.</li></ul>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>02 / 30</span></div></div></section><section class="slide " data-index="2">
+    <div class="slide-inner"><div class="eyebrow">02 · QUÉ VERÁ EL USUARIO</div><h1>Dos experiencias, un mismo sistema</h1><div class="accent"></div><div class="columns"><article class="card"><h2>CHAT DE CONSULTAS</h2><ul><li>Escribe una pregunta en lenguaje natural.</li><li>El sistema busca fragmentos relevantes en Pinecone.</li><li>El LLM construye una respuesta basada en ese contexto.</li><li>La interfaz muestra respuesta y fuentes.</li></ul></article><article class="card"><h2>GESTIÓN DE DOCUMENTOS</h2><ul><li>Selecciona o arrastra archivos PDF/TXT.</li><li>La API valida y extrae el contenido.</li><li>El texto se limpia y divide en chunks.</li><li>Los vectores y metadatos se guardan en Pinecone.</li></ul></article></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>03 / 30</span></div></div></section><section class="slide " data-index="3">
+    <div class="slide-inner"><div class="eyebrow">03 · VISTA GENERAL</div><h1>Arquitectura objetivo</h1><div class="accent"></div><div class="architecture"><div class="arch-node">Frontend web · HTML / CSS / JS</div><div class="arch-node">FastAPI · API + archivos estáticos</div><div class="arch-node">Servicios · RAG + Documentos</div><div class="arch-node">OpenAI · LLM + Embeddings</div><div class="arch-node">Pinecone · Vector DB</div></div><div class="agent-flow">Supervisor → Retriever → Analyst → Validator</div><p class="note">La interfaz no se conecta directamente con Pinecone ni OpenAI: todo pasa por la API y los servicios del backend.</p>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>04 / 30</span></div></div></section><section class="slide " data-index="4">
+    <div class="slide-inner"><div class="eyebrow">04 · INGESTA Y CONSULTA</div><h1>Dos flujos que se conectan</h1><div class="accent"></div><ul class="big-list"><li>INGESTA: archivo → validación → extracción → limpieza → chunking → embeddings → upsert en Pinecone.</li><li>CONSULTA: pregunta → embedding → búsqueda vectorial → contexto → agentes → respuesta + fuentes.</li><li>La ingesta prepara la base de conocimiento; la consulta la utiliza.</li><li>La calidad final depende de los documentos y chunks, además del prompt y la orquestación.</li></ul>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>05 / 30</span></div></div></section><section class="slide " data-index="5">
+    <div class="slide-inner"><div class="eyebrow">05 · DECISIONES DEL PROYECTO</div><h1>Stack técnico y responsabilidades</h1><div class="accent"></div><div class="columns"><article class="card"><h2>BACKEND Y ORQUESTACIÓN</h2><ul><li>Python 3.12 + FastAPI: endpoints y servidor web.</li><li>Pydantic Settings: configuración y variables de entorno.</li><li>OpenAI: modelo de lenguaje y embeddings.</li><li>LangChain: integración de componentes LLM/RAG.</li><li>LangGraph: estado, nodos y rutas multiagente.</li></ul></article><article class="card"><h2>DATOS Y FRONTEND</h2><ul><li>Pinecone Serverless: almacenamiento y búsqueda vectorial.</li><li>Índice de 1536 dimensiones para text-embedding-3-small.</li><li>Namespace: documentos.</li><li>HTML + CSS + JavaScript: chat y carga de archivos.</li><li>FastAPI sirve también los archivos estáticos.</li></ul></article></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>06 / 30</span></div></div></section><section class="slide " data-index="6">
+    <div class="slide-inner"><div class="eyebrow">06 · PREPARACIÓN</div><h1>Antes de empezar: reglas del proyecto</h1><div class="accent"></div><ul class="big-list"><li>Credenciales en variables de entorno; nunca en el código, frontend ni prompts compartidos.</li><li>Usar el mismo modelo de embeddings al indexar y al consultar.</li><li>Configurar dimensión 1536 en Pinecone para text-embedding-3-small.</li><li>Cada documento y chunk necesita identificadores estables para evitar duplicados.</li><li>No afirmar que algo funciona si no se ejecutó: cada etapa termina con pruebas observables.</li></ul>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>07 / 30</span></div></div></section><section class="slide " data-index="7">
+    <div class="slide-inner"><div class="eyebrow">07 · MÉTODO DE CONSTRUCCIÓN</div><h1>Cómo vamos a trabajar con IA</h1><div class="accent"></div><ul class="big-list"><li>No vamos a pedir “haceme toda la aplicación” en un solo prompt.</li><li>Construimos por fases: especificar → implementar → ejecutar → revisar → aprobar.</li><li>Cada prompt limita el alcance y pide archivos concretos, criterios de aceptación y pruebas.</li><li>Si una fase falla, corregimos esa fase antes de avanzar.</li><li>El código lo genera el asistente; la responsabilidad de verificar la solución sigue siendo nuestra.</li></ul>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>08 / 30</span></div></div></section><section class="slide " data-index="8">
+    <div class="slide-inner"><div class="eyebrow">FASE 1 · ARQUITECTURA</div><h1>Prompt 1 · Diseñar antes de programar</h1><div class="accent"></div><div class="prompt-layout">
+        <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Convertimos la idea en un diseño verificable. El asistente debe explicitar componentes, contratos y decisiones antes de generar archivos.</p><h3 class="check">CHECKPOINT</h3><p>Aprobamos arquitectura, estructura, endpoints y flujos. No seguimos si hay responsabilidades duplicadas o pasos sin definir.</p></aside>
+        <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(8)">⧉ Copiar prompt</button></div><pre id="prompt-8">Actuá como arquitecto de software senior especializado en aplicaciones RAG y sistemas multiagente.
+
+Vamos a construir AI Knowledge Assistant con Python 3.12, FastAPI, OpenAI (LLM y embeddings), LangChain, Pinecone Serverless, LangGraph y frontend HTML/CSS/JavaScript servido por FastAPI.
+
+La aplicación tendrá:
+1) Chat: recibe preguntas, recupera fragmentos relevantes, genera respuestas fundamentadas y devuelve fuentes.
+2) Documentos: permite subir PDF/TXT, extraer texto, limpiarlo, dividirlo en chunks, generar embeddings y almacenarlos en Pinecone.
+3) Multiagente: Supervisor, Retriever, Analyst y Validator.
+
+En esta etapa NO escribas código. Entregá:
+- arquitectura por capas y responsabilidades;
+- estructura de carpetas;
+- endpoints REST y contratos de entrada/salida;
+- flujo de ingesta y flujo RAG;
+- diseño inicial del grafo multiagente;
+- configuración necesaria en .env;
+- riesgos técnicos y decisiones pendientes.
+
+No inventes credenciales. Marcá explícitamente cualquier supuesto.</pre></section></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>09 / 30</span></div></div></section><section class="slide " data-index="9">
+    <div class="slide-inner"><div class="eyebrow">FASE 2 · BACKEND BASE</div><h1>Prompt 2 · Crear el esqueleto FastAPI</h1><div class="accent"></div><div class="prompt-layout">
+        <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Preparamos una base ordenada y ejecutable. Separar configuración, API, servicios y frontend evita concentrar todo en un único archivo.</p><h3 class="check">CHECKPOINT</h3><p>El servidor inicia, /health responde y FastAPI entrega el frontend. Todavía no hay lógica de IA.</p></aside>
+        <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(9)">⧉ Copiar prompt</button></div><pre id="prompt-9">Implementá únicamente la base del proyecto según la arquitectura aprobada.
+
+Requisitos:
+- Python 3.12 y FastAPI.
+- Configuración centralizada con Pydantic Settings leyendo .env.
+- Estructura modular: app/api, app/core, app/services, app/schemas y frontend.
+- Endpoint GET /health con estado de la aplicación.
+- FastAPI debe servir el frontend estático.
+- requirements.txt con dependencias necesarias y versiones compatibles.
+- .env.example sin secretos reales.
+- .gitignore para .env, entornos virtuales, cachés y temporales.
+
+No implementes todavía OpenAI, Pinecone, RAG ni agentes.
+Antes de terminar: mostrà el árbol de archivos, explicá instalación y ejecución, probá /health y la ruta del frontend. No declares una prueba exitosa si no la ejecutaste.</pre></section></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>10 / 30</span></div></div></section><section class="slide " data-index="10">
+    <div class="slide-inner"><div class="eyebrow">FASE 3 · OPENAI</div><h1>Prompt 3 · Conectar el LLM</h1><div class="accent"></div><div class="prompt-layout">
+        <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Aislamos la comunicación con el proveedor. El endpoint recibe una pregunta y devuelve una respuesta, todavía sin consultar documentos.</p><h3 class="check">CHECKPOINT</h3><p>POST /api/chat funciona, valida entradas y maneja errores sin filtrar secretos.</p></aside>
+        <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(10)">⧉ Copiar prompt</button></div><pre id="prompt-10">Implementá el servicio de OpenAI y el primer endpoint de chat dentro de la arquitectura existente.
+
+Requisitos:
+- Leer OPENAI_API_KEY y OPENAI_MODEL desde configuración segura.
+- Crear un servicio reutilizable, preferentemente asíncrono.
+- Definir timeout y manejo de errores de autenticación, límites y fallas transitorias.
+- Crear esquemas Pydantic para petición y respuesta.
+- Implementar POST /api/chat que reciba una pregunta y devuelva respuesta del modelo.
+- No exponer la API key ni mensajes internos sensibles.
+- Mantener la lógica de OpenAI fuera del router.
+- Dejar preparada una interfaz que luego pueda recibir contexto RAG.
+
+En esta etapa el chat todavía NO consulta Pinecone.
+Agregá pruebas con dependencias simuladas y una prueba de integración opcional si hay credenciales configuradas. Explicá archivos modificados y cómo verificar el endpoint.</pre></section></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>11 / 30</span></div></div></section><section class="slide " data-index="11">
+    <div class="slide-inner"><div class="eyebrow">FASE 4 · DOCUMENTOS</div><h1>Prompt 4 · Ingesta y chunking</h1><div class="accent"></div><div class="prompt-layout">
+        <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Transformamos archivos en fragmentos recuperables. El chunking determina qué porciones de texto podrán aparecer como contexto.</p><h3 class="check">CHECKPOINT</h3><p>Podemos subir PDF/TXT, extraer texto y obtener chunks con metadatos. Revisamos cortes, páginas y archivos vacíos.</p></aside>
+        <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(11)">⧉ Copiar prompt</button></div><pre id="prompt-11">Implementá el pipeline de ingesta de documentos, sin conectar todavía Pinecone.
+
+Requisitos:
+- Aceptar PDF y TXT.
+- Validar extensión, tipo, tamaño máximo y nombre seguro.
+- Extraer texto del PDF y leer TXT con codificación controlada.
+- Limpiar espacios y caracteres problemáticos sin destruir contenido.
+- Dividir en chunks de aproximadamente 500 tokens con solapamiento cercano a 50 tokens. Si la librería trabaja con caracteres, documentá la aproximación.
+- Conservar metadatos: document_id, filename, page cuando exista, chunk_index y total_chunks.
+- Separar extracción, limpieza y chunking en funciones testeables.
+- Informar errores por archivo.
+
+No generes embeddings ni guardes vectores aún.
+Agregá pruebas con PDF y TXT de ejemplo; documentá casos límite.</pre></section></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>12 / 30</span></div></div></section><section class="slide " data-index="12">
+    <div class="slide-inner"><div class="eyebrow">FASE 5 · BASE VECTORIAL</div><h1>Prompt 5 · Embeddings + Pinecone</h1><div class="accent"></div><div class="prompt-layout">
+        <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Convertimos chunks en vectores y los almacenamos. Pinecone permite recuperar fragmentos por similitud semántica y metadatos.</p><h3 class="check">CHECKPOINT</h3><p>La dimensión coincide (1536), los IDs son estables, los metadatos se conservan y la búsqueda devuelve fragmentos relevantes.</p></aside>
+        <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(12)">⧉ Copiar prompt</button></div><pre id="prompt-12">Conectá el pipeline de ingesta con OpenAI Embeddings y Pinecone Serverless.
+
+Configuración:
+- Modelo: text-embedding-3-small.
+- Dimensión: 1536.
+- Namespace: documentos.
+- Leer credenciales, nombre del índice y configuración desde .env.
+
+Implementá:
+1) servicio de embeddings reutilizable;
+2) conexión/validación del índice Pinecone;
+3) conversión de cada chunk a vector;
+4) upsert por lotes con IDs estables y determinísticos;
+5) metadatos de documento, archivo, página y chunk;
+6) búsqueda semántica con top_k configurable y filtros;
+7) manejo de errores y logs sin secretos.
+
+Usá el mismo modelo y dimensión en ingesta y consulta.
+Evitá duplicados al reingresar documentos: explicá cómo se construyen los IDs.
+Agregá pruebas de upsert y búsqueda; si no hay credenciales, usá mocks y dejalo explícito.</pre></section></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>13 / 30</span></div></div></section><section class="slide " data-index="13">
+    <div class="slide-inner"><div class="eyebrow">FASE 6 · RETRIEVAL-AUGMENTED GENERATION</div><h1>Prompt 6 · Construir el RAG</h1><div class="accent"></div><div class="prompt-layout">
+        <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>RAG combina búsqueda documental y generación. El modelo debe responder con evidencia recuperada y reconocer sus límites.</p><h3 class="check">CHECKPOINT</h3><p>Una pregunta respondible devuelve fuentes reales. Una pregunta fuera de la documentación no produce una respuesta inventada.</p></aside>
+        <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(13)">⧉ Copiar prompt</button></div><pre id="prompt-13">Implementá el flujo RAG usando los servicios existentes.
+
+Flujo:
+1) recibir una pregunta;
+2) generar su embedding con el mismo modelo de ingesta;
+3) buscar en Pinecone dentro del namespace documentos;
+4) recuperar top_k fragmentos;
+5) construir contexto acotado con metadatos;
+6) invocar el LLM para responder usando únicamente la evidencia;
+7) devolver respuesta, fuentes e indicación de evidencia suficiente.
+
+Reglas:
+- Si el contexto no alcanza, decirlo claramente.
+- No inventar fuentes, páginas ni citas.
+- Diferenciar hechos del contexto de inferencias.
+- No incluir fragmentos irrelevantes.
+
+Definí respuesta Pydantic con answer, sources y evidence_status.
+Separá retrieval, armado de contexto y generación.
+Agregá pruebas para una pregunta respondible y otra sin evidencia.</pre></section></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>14 / 30</span></div></div></section><section class="slide " data-index="14">
+    <div class="slide-inner"><div class="eyebrow">FASE 7 · FRONTEND</div><h1>Prompt 7 · Interfaz web completa</h1><div class="accent"></div><div class="prompt-layout">
+        <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Conectamos la experiencia del usuario con la API. El frontend nunca debe conocer credenciales ni hablar directamente con Pinecone.</p><h3 class="check">CHECKPOINT</h3><p>Desde el navegador se puede cargar un archivo y enviar una pregunta. La UI muestra errores reales, respuesta y fuentes.</p></aside>
+        <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(14)">⧉ Copiar prompt</button></div><pre id="prompt-14">Implementá el frontend funcional y conectalo con los endpoints reales.
+
+A) Chat:
+- historial visible;
+- caja de texto y botón enviar;
+- estados de carga y errores;
+- renderizado seguro;
+- fuentes con archivo y página/chunk cuando existan.
+
+B) Documentos:
+- selector y drag &amp; drop para PDF/TXT;
+- validación visual de tipo/tamaño;
+- progreso o estado de carga;
+- resultado de ingesta y listado si existe endpoint.
+
+Condiciones:
+- HTML, CSS y JavaScript vanilla.
+- FastAPI sirve archivos estáticos.
+- Consumir endpoints reales; no simular éxitos.
+- No colocar claves en el navegador.
+- Manejar errores HTTP y estados vacíos.
+- Si implementás streaming, debe ser real desde backend; si no, usar respuesta normal.
+
+Probá el recorrido completo desde el navegador y documentá resultados.</pre></section></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>15 / 30</span></div></div></section><section class="slide " data-index="15">
+    <div class="slide-inner"><div class="eyebrow">FASE 8 · LANGGRAPH</div><h1>Prompt 8 · Diseñar el equipo de agentes</h1><div class="accent"></div><div class="prompt-layout">
+        <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Pasamos de una cadena lineal a un flujo coordinado. Primero definimos responsabilidades, estado y rutas para evitar agentes redundantes.</p><h3 class="check">CHECKPOINT</h3><p>El grafo tiene entradas, salidas, rutas y límite de iteraciones definidos. Cada agente aporta una responsabilidad.</p></aside>
+        <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(15)">⧉ Copiar prompt</button></div><pre id="prompt-15">Diseñá, sin implementar todavía, un grafo jerárquico con LangGraph:
+- Supervisor: interpreta la consulta, decide qué agente actúa y cuándo finalizar.
+- Retriever: consulta Pinecone y devuelve evidencia con metadatos.
+- Analyst: analiza evidencia y prepara respuesta fundamentada.
+- Validator: verifica respaldo en fuentes y pertinencia.
+
+Definí:
+- estado compartido;
+- contrato de entrada/salida de cada nodo;
+- rutas condicionales;
+- condiciones de finalización;
+- tratamiento de errores;
+- máximo de iteraciones para evitar ciclos;
+- formato final y trazabilidad.
+
+No escribas código todavía. Explicá por qué cada tarea necesita un agente y cuáles podrían ser funciones normales.</pre></section></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>16 / 30</span></div></div></section><section class="slide " data-index="16">
+    <div class="slide-inner"><div class="eyebrow">FASE 9 · ESTADO</div><h1>Prompt 9 · Definir el estado compartido</h1><div class="accent"></div><div class="prompt-layout">
+        <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>En LangGraph, el estado es el contexto común que conecta nodos. Un contrato claro evita sobrescrituras y dependencias ocultas.</p><h3 class="check">CHECKPOINT</h3><p>Podemos inspeccionar el estado antes y después de cada nodo. Los tipos y propietarios de los campos están claros.</p></aside>
+        <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(16)">⧉ Copiar prompt</button></div><pre id="prompt-16">Definí el estado compartido de LangGraph como un modelo tipado y documentado.
+
+Debe contemplar como mínimo:
+- question;
+- retrieved_documents;
+- analysis;
+- validation;
+- final_answer;
+- sources;
+- errors;
+- iteration_count;
+- next_action o campo equivalente para la decisión del Supervisor.
+
+Para cada campo indicá tipo, quién lo crea/modifica, si se acumula o reemplaza, valor inicial y validaciones.
+Evitá guardar secretos o datos innecesarios.
+Asegurá que cada nodo actualice solamente los campos que le corresponden.
+No implementes todavía el grafo completo: entregá contrato y ejemplos de estado antes/después.</pre></section></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>17 / 30</span></div></div></section><section class="slide " data-index="17">
+    <div class="slide-inner"><div class="eyebrow">FASE 10 · NODOS</div><h1>Prompt 10 · Implementar especialistas</h1><div class="accent"></div><div class="prompt-layout">
+        <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Implementamos cada especialista por separado. Reutilizamos servicios existentes y hacemos que cada nodo tenga un contrato testeable.</p><h3 class="check">CHECKPOINT</h3><p>Cada nodo se prueba aislado y actualiza solo sus campos. Validator detecta falta de evidencia.</p></aside>
+        <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(17)">⧉ Copiar prompt</button></div><pre id="prompt-17">Implementá los nodos especialistas usando el estado aprobado.
+
+1) Retriever: reutiliza RAG/Pinecone y completa retrieved_documents y sources.
+2) Analyst: analiza question + retrieved_documents y completa analysis.
+3) Validator: compara analysis con evidencia, completa validation y recomienda responder, recuperar de nuevo o abstenerse.
+
+Condiciones:
+- Cada nodo recibe estado y devuelve solo actualizaciones necesarias.
+- Usar salidas estructuradas Pydantic cuando corresponda.
+- No duplicar lógica de OpenAI ni Pinecone.
+- Registrar errores de forma controlada.
+- Analyst no inventa fuentes.
+- Validator señala afirmaciones no respaldadas.
+
+Agregá pruebas unitarias por nodo con estados controlados y ejemplos de entrada/salida.</pre></section></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>18 / 30</span></div></div></section><section class="slide " data-index="18">
+    <div class="slide-inner"><div class="eyebrow">FASE 11 · ORQUESTACIÓN</div><h1>Prompt 11 · Supervisor y grafo</h1><div class="accent"></div><div class="prompt-layout">
+        <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>El Supervisor coordina el trabajo y toma decisiones de enrutamiento. LangGraph ejecuta los nodos y conserva el estado.</p><h3 class="check">CHECKPOINT</h3><p>Se verifican todas las rutas. El grafo siempre termina y devuelve respuesta estructurada.</p></aside>
+        <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(18)">⧉ Copiar prompt</button></div><pre id="prompt-18">Implementá el Supervisor y conectá el grafo completo con LangGraph.
+
+Flujo base:
+START → Supervisor → Retriever → Analyst → Validator → Supervisor
+
+El Supervisor decide:
+- finalizar y devolver final_answer;
+- solicitar nueva recuperación si falta evidencia y quedan iteraciones;
+- abstenerse si falta evidencia o se alcanzó el límite.
+
+Requisitos:
+- rutas condicionales explícitas;
+- límite de iteraciones configurable;
+- manejo de errores y fallback;
+- trazabilidad de nodos;
+- respuesta final con answer, sources y evidence_status;
+- integrar con endpoint de chat sin romper el RAG existente.
+
+No permitas ciclos infinitos.
+Probá ruta normal, recuperación adicional, abstención y error de nodo.</pre></section></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>19 / 30</span></div></div></section><section class="slide " data-index="19">
+    <div class="slide-inner"><div class="eyebrow">FASE 12 · PERSISTENCIA</div><h1>Prompt 12 · Checkpoint y continuidad</h1><div class="accent"></div><div class="prompt-layout">
+        <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Un checkpointer permite guardar y recuperar el estado del grafo. No es lo mismo que la base vectorial ni el historial del chat.</p><h3 class="check">CHECKPOINT</h3><p>Una conversación continúa su estado y otra permanece aislada. Se entiende qué persiste y qué no.</p></aside>
+        <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(19)">⧉ Copiar prompt</button></div><pre id="prompt-19">Agregá persistencia del estado con un checkpointer de LangGraph adecuado para desarrollo local (por ejemplo SQLite).
+
+Requisitos:
+- configurar checkpointer desde la aplicación;
+- asociar cada conversación a un thread_id;
+- permitir continuar una ejecución cuando corresponda;
+- evitar mezclar estados entre conversaciones;
+- documentar qué datos se persisten y durante cuánto tiempo;
+- manejar errores de lectura/escritura.
+
+Explicá la diferencia entre:
+1) Pinecone: conocimiento documental vectorizado;
+2) estado de LangGraph: datos compartidos durante una ejecución;
+3) checkpointer: persistencia del estado por thread;
+4) memoria conversacional: historial/contexto entre mensajes.
+
+No guardes API keys ni secretos.
+Probá continuidad de un thread y aislamiento entre dos threads.</pre></section></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>20 / 30</span></div></div></section><section class="slide " data-index="20">
+    <div class="slide-inner"><div class="eyebrow">FASE 13 · VALIDACIÓN</div><h1>Prompt 13 · Auditoría y pruebas</h1><div class="accent"></div><div class="prompt-layout">
+        <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Cerramos con evidencia. Una aplicación no está terminada porque el código exista: debe superar pruebas reproducibles.</p><h3 class="check">CHECKPOINT</h3><p>Matriz de pruebas con PASS/FAIL/BLOCKED y evidencia. Los bloqueos externos quedan identificados.</p></aside>
+        <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(20)">⧉ Copiar prompt</button></div><pre id="prompt-20">Realizá una revisión integral del proyecto. No agregues funcionalidades antes de auditar.
+
+Verificá:
+- configuración y secretos;
+- endpoints y validaciones;
+- carga PDF/TXT, extracción, limpieza y chunking;
+- embeddings y dimensión 1536;
+- upsert idempotente y búsqueda Pinecone;
+- RAG con fuentes reales y abstención;
+- Supervisor, Retriever, Analyst y Validator;
+- estado, rutas y límite de iteraciones;
+- checkpointer y aislamiento por thread_id;
+- frontend, carga y errores;
+- logs, excepciones y documentación.
+
+Ejecutá pruebas automatizadas y pruebas de integración cuando haya credenciales.
+Entregá matriz: requisito, prueba, resultado (PASS/FAIL/BLOCKED), evidencia y acción pendiente.
+No marques PASS si no ejecutaste la prueba. Priorizá fallas críticas y proponé correcciones pequeñas.</pre></section></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>21 / 30</span></div></div></section><section class="slide " data-index="21">
+    <div class="slide-inner"><div class="eyebrow">08 · CONTROL DE CALIDAD</div><h1>Mapa de checkpoints</h1><div class="accent"></div><ul class="big-list"><li>CP1 · Arquitectura aprobada: módulos, endpoints y flujos claros.</li><li>CP2 · Backend base: servidor, health check y frontend estático.</li><li>CP3 · OpenAI: chat básico con validación y errores.</li><li>CP4 · Ingesta: PDF/TXT convertidos en chunks trazables.</li><li>CP5 · Pinecone: embeddings, upsert idempotente y búsqueda.</li><li>CP6 · RAG: respuesta fundamentada + fuentes + abstención.</li><li>CP7 · Frontend: carga y chat conectados a endpoints reales.</li><li>CP8–CP12 · Multiagente: estado, nodos, Supervisor, rutas y checkpoint.</li><li>CP13 · QA: pruebas con evidencia y pendientes.</li></ul>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>22 / 30</span></div></div></section><section class="slide " data-index="22">
+    <div class="slide-inner"><div class="eyebrow">09 · INTEGRACIÓN CONCEPTUAL</div><h1>Conceptos que tienen que quedar claros</h1><div class="accent"></div><div class="columns"><article class="card"><h2>RAG Y BASE VECTORIAL</h2><ul><li>Embedding: representación numérica del contenido.</li><li>Chunk: fragmento de texto recuperable como contexto.</li><li>Metadata: procedencia y atributos del fragmento.</li><li>Namespace: partición lógica dentro del índice.</li><li>RAG: recuperar primero, generar después.</li></ul></article><article class="card"><h2>LANGGRAPH Y AGENTES</h2><ul><li>State: información compartida entre nodos.</li><li>Node: unidad de trabajo del grafo.</li><li>Edge: transición entre nodos.</li><li>Conditional edge: ruta según el estado.</li><li>Checkpointer: persistencia del estado por thread.</li></ul></article></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>23 / 30</span></div></div></section><section class="slide " data-index="23">
+    <div class="slide-inner"><div class="eyebrow">10 · DEMOSTRACIÓN</div><h1>Demo final: recorrido de punta a punta</h1><div class="accent"></div><ul class="big-list"><li>1. Abrir la aplicación web y cargar un PDF de prueba.</li><li>2. Verificar extracción del texto y generación de chunks.</li><li>3. Confirmar el upsert en Pinecone y revisar metadatos.</li><li>4. Hacer una pregunta que el documento sí pueda responder.</li><li>5. Mostrar fragmentos recuperados, respuesta y fuentes.</li><li>6. Inspeccionar Supervisor → Retriever → Analyst → Validator.</li><li>7. Hacer una pregunta ausente del documento y comprobar la abstención.</li><li>8. Repetir en otra conversación y comprobar aislamiento del estado.</li></ul>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>24 / 30</span></div></div></section><section class="slide " data-index="24">
+    <div class="slide-inner"><div class="eyebrow">11 · QUÉ PUEDE SALIR MAL</div><h1>Casos de prueba para el aula</h1><div class="accent"></div><div class="columns"><article class="card"><h2>CASOS FUNCIONALES</h2><ul><li>PDF con texto seleccionable.</li><li>TXT corto y TXT vacío.</li><li>PDF escaneado sin OCR: ¿qué informa el sistema?</li><li>Documento repetido: ¿duplica vectores?</li><li>Pregunta respondible y pregunta sin evidencia.</li></ul></article><article class="card"><h2>CASOS DE ROBUSTEZ</h2><ul><li>Extensión no permitida.</li><li>Archivo demasiado grande o corrupto.</li><li>Falla temporal del proveedor.</li><li>Dos conversaciones simultáneas.</li><li>Agente con salida inválida o error.</li></ul></article></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>25 / 30</span></div></div></section><section class="slide " data-index="25">
+    <div class="slide-inner"><div class="eyebrow">12 · RESULTADO DEL PROYECTO</div><h1>Entrega esperada de los estudiantes</h1><div class="accent"></div><ul class="big-list"><li>Aplicación web con módulo de chat y módulo de carga de documentos.</li><li>Backend FastAPI modular y configuración segura.</li><li>Pipeline de ingesta PDF/TXT con chunking y metadatos.</li><li>Embeddings OpenAI y almacenamiento/búsqueda en Pinecone.</li><li>RAG con fuentes verificables y respuesta de abstención.</li><li>Grafo LangGraph con Supervisor y agentes Retriever, Analyst y Validator.</li><li>Estado compartido, rutas condicionales, límite de iteraciones y checkpointer.</li><li>Pruebas automatizadas y README con instrucciones de ejecución.</li></ul>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>26 / 30</span></div></div></section><section class="slide " data-index="26">
+    <div class="slide-inner"><div class="eyebrow">13 · EVALUACIÓN</div><h1>Criterios de evaluación sugeridos</h1><div class="accent"></div><div class="columns"><article class="card"><h2>CALIDAD TÉCNICA · 85%</h2><ul><li>Arquitectura e integración: 25%.</li><li>Ingesta, embeddings y RAG: 30%.</li><li>Multiagente, estado y orquestación: 30%.</li></ul></article><article class="card"><h2>CALIDAD DE ENTREGA · 15%</h2><ul><li>Pruebas reproducibles y manejo de errores.</li><li>Fuentes trazables y abstención correcta.</li><li>Demostración clara y documentación.</li><li>Explicar decisiones, no solo mostrar código.</li></ul></article></div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>27 / 30</span></div></div></section><section class="slide " data-index="27">
+    <div class="slide-inner"><div class="eyebrow">14 · PLAN DE 3 H 30 MIN</div><h1>Organización sugerida de la clase</h1><div class="accent"></div><ul class="big-list"><li>15 min · Presentación del desafío y arquitectura.</li><li>20 min · FastAPI, estructura y configuración.</li><li>20 min · Servicio OpenAI y endpoint inicial.</li><li>30 min · Ingesta, extracción y chunking.</li><li>30 min · Embeddings, Pinecone y recuperación.</li><li>25 min · Frontend conectado a la API.</li><li>20 min · Diseño de agentes, estado y grafo.</li><li>35 min · Implementación del Supervisor y especialistas.</li><li>15 min · Pruebas, demo y cierre.</li></ul>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>28 / 30</span></div></div></section><section class="slide " data-index="28">
+    <div class="slide-inner"><div class="eyebrow">15 · CHECKLIST DEL INSTRUCTOR</div><h1>Preparación docente: antes de la clase</h1><div class="accent"></div><ul class="big-list"><li>Tener credenciales de OpenAI y Pinecone disponibles, sin mostrarlas en pantalla.</li><li>Crear previamente un índice Pinecone de 1536 dimensiones o preparar el procedimiento.</li><li>Preparar dos documentos de prueba: uno corto y otro de varias páginas.</li><li>Tener un repositorio base y entorno Python 3.12 listo.</li><li>Usar un asistente de programación que edite varios archivos y ejecute comandos/pruebas.</li><li>Preparar una solución de respaldo por si falla un servicio externo.</li><li>Aclarar que OCR, autenticación multiusuario y despliegue productivo quedan fuera del alcance base.</li></ul>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>29 / 30</span></div></div></section><section class="slide " data-index="29">
+    <div class="slide-inner"><div class="eyebrow">CIERRE · AI ENGINEERING</div><h1>No construimos un prompt. Construimos un sistema.</h1><div class="accent"></div><div class="closing-note">El rol del AI Engineer es diseñar, integrar, orquestar y validar soluciones completas: modelos, datos, herramientas, interfaces y decisiones.</div><div class="question">¿Qué parte puede fallar aunque el LLM responda bien?</div>
+    <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>30 / 30</span></div></div></section>
 </div>
-
 <script>
-  const slides = [...document.querySelectorAll('.slide')];
-  // Envuelve el contenido de cada slide para poder escalarlo como un bloque
-  slides.forEach(sl => {
-    const w = document.createElement('div');
-    w.className = 'fit';
-    while (sl.firstChild) w.appendChild(sl.firstChild);
-    sl.appendChild(w);
-  });
-  function fit(sl){
-    const w = sl.querySelector('.fit');
-    if (!w) return;
-    if (sl.classList.contains('scroll')) { w.style.zoom = 1; return; }
-    const overflows = () => sl.scrollHeight > sl.clientHeight + 1 || sl.scrollWidth > sl.clientWidth + 1 ||
-      [...w.querySelectorAll('pre,table')].some(e => e.scrollWidth > e.clientWidth + 1);
-    let z = 1;
-    const apply = () => { w.style.zoom = z; };
-    apply();
-    while (overflows() && z > 0.4) { z = Math.round((z - 0.03) * 100) / 100; apply(); }
-  }
-  const sections = [
-    {name:'Por qué',              from:2,  to:4},
-    {name:'Jerarquía',            from:5,  to:7},
-    {name:'Colaboración',         from:8,  to:10},
-    {name:'Cuál elegir',          from:11, to:12},
-    {name:'Supervisor',           from:13, to:17},
-    {name:'Estado compartido',    from:18, to:20},
-    {name:'Ejercicio 2',          from:21, to:24},
-    {name:'Pre-entrega 6',        from:25, to:27}
-  ];
-  let i = 0;
-  const bar = document.getElementById('bar'), count = document.getElementById('count');
-  const nav = document.getElementById('nav');
-  sections.forEach(s => {
-    const b = document.createElement('button');
-    b.textContent = s.name;
-    b.onclick = () => show(s.from - 1);
-    nav.appendChild(b);
-  });
-  function show(n){
-    i = Math.max(0, Math.min(slides.length - 1, n));
-    slides.forEach((s, k) => s.classList.toggle('active', k === i));
-    fit(slides[i]);
-    bar.style.width = ((i + 1) / slides.length * 100) + '%';
-    count.textContent = (i + 1) + ' / ' + slides.length;
-    [...nav.children].forEach((b, k) => b.classList.toggle('active', i + 1 >= sections[k].from && i + 1 <= sections[k].to));
-    try { history.replaceState(null, '', '#' + (i + 1)); } catch(e) {}
-  }
-  function toggleTheme(){
-    const root = document.documentElement;
-    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    try { localStorage.setItem('curso-theme', next); } catch(e) {}
-  }
-  document.getElementById('theme').onclick = toggleTheme;
-  // Lleva el tema actual (claro/oscuro) a la página siguiente
-  function conTema(url){
-    const t = document.documentElement.getAttribute('data-theme') || 'light';
-    return url + (url.includes('?') ? '&' : '?') + 'tema=' + t;
-  }
-  document.querySelectorAll('a.to-index').forEach(a => a.addEventListener('click', ev => {
-    ev.preventDefault(); location.href = conTema('index.html');
-  }));
-  document.getElementById('prev').onclick = () => show(i - 1);
-  document.getElementById('next').onclick = () => show(i + 1);
-  document.addEventListener('keydown', e => {
-    if (['ArrowRight','PageDown',' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
-    else if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
-    else if (e.key.toLowerCase() === 't') toggleTheme();
-    else if (e.key.toLowerCase() === 'i') location.href = conTema('index.html');
-    else if (e.key === 'Home') show(0);
-    else if (e.key === 'End') show(slides.length - 1);
-    else if (e.key.toLowerCase() === 'f') {
-      document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-    }
-  });
-  show((parseInt(location.hash.slice(1)) || 1) - 1);
-  window.addEventListener('resize', () => fit(slides[i]));
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fit(slides[i]));
-</script>
-</body>
-</html>
+const slides=[...document.querySelectorAll('.slide')], nav=document.getElementById('nav');
+const groups=[
+ {name:'Proyecto',from:0,to:7},
+ {name:'Construcción',from:8,to:14},
+ {name:'Multiagentes',from:15,to:20},
+ {name:'Integración',from:21,to:25},
+ {name:'Cierre',from:26,to:29}
+];
+let current=0;
+groups.forEach(g=>{const b=document.createElement('button');b.textContent=g.name;b.onclick=()=>show(g.from);nav.appendChild(b)});
+function show(n){
+ current=Math.max(0,Math.min(slides.length-1,n));
+ slides.forEach((s,i)=>s.classList.toggle('active',i===current));
+ document.getElementById('counter').textContent=String(current+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+ document.getElementById('bar').style.width=((current+1)/slides.length*100)+'%';
+ [...nav.children].forEach((b,i)=>b.classList.toggle('active',current>=groups[i].from&&current<=groups[i].to));
+ try{history.replaceState(null,'','#'+(current+1))}catch(e){}
+}
+function next(){show(current+1)} function prev(){show(current-1)}
+function toggleFull(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
+function toggleTheme(){const r=document.documentElement;const t=r.getAttribute('data-theme')==='dark'?'light':'dark';r.setAttribute('data-theme',t);try{localStorage.setItem('curso-theme',t)}catch(e){}}
+document.getElementById('theme').onclick=toggleTheme;
+document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+async function copyPrompt(i){const el=document.getElementById('prompt-'+i);try{await navigator.clipboard.writeText(el.innerText);const b=event.currentTarget;b.textContent='✓ Copiado';setTimeout(()=>b.textContent='⧉ Copiar prompt',1400)}catch(e){alert('No se pudo copiar automáticamente. Seleccioná el texto y copialo.')}}
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}else if(e.key.toLowerCase()==='t')toggleTheme();else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);else if(e.key.toLowerCase()==='f')toggleFull()});
+const theme=new URLSearchParams(location.search).get('tema');if(theme==='dark'||theme==='light')document.documentElement.setAttribute('data-theme',theme);else{try{const saved=localStorage.getItem('curso-theme');if(saved)document.documentElement.setAttribute('data-theme',saved)}catch(e){}}
+show((parseInt(location.hash.slice(1))||1)-1);
+</script></body></html>
