@@ -95,7 +95,7 @@
   <span class="pill-dark">CURSO AI ENGINEERING 🚀</span>
   <span>De tu primera llamada a un modelo a <b style="color:#fff">sistemas multi-agente</b></span>
   <span class="sep"></span>
-  <span>7 semanas · 7 clases</span>
+  <span>6 semanas · 6 clases</span>
 </div>
 
 <header class="top">
@@ -124,7 +124,7 @@
   <h2>Clases</h2>
   <div class="grid" id="clases"></div>
 
-  <p class="nota">Atajo: tocá <kbd>1</kbd> a <kbd>7</kbd> para abrir esa clase · <kbd>T</kbd> cambia el tema</p>
+  <p class="nota">Atajo: tocá <kbd>1</kbd> a <kbd>6</kbd> para abrir esa clase · <kbd>T</kbd> cambia el tema</p>
 </main>
 
 <script>
@@ -153,9 +153,6 @@
     { semana: 6, archivo: "semana-06-sistemas-multiagente.html",
       titulo: "Sistemas multi-agente: colaboración y especialización",
       descripcion: "Topologías jerárquica y cooperativa, el patrón Supervisor y estado compartido: varios agentes especialistas que trabajan juntos." },
-    { semana: 7, archivo: "semana-07-produccion-observabilidad.html",
-      titulo: "Sistemas en producción: observabilidad, escalabilidad y supervisión",
-      descripcion: "Trazas con Arize Phoenix y LangSmith, una API asíncrona con FastAPI y Redis, y Human-in-the-Loop para las tareas críticas." },
   ];
 
   // ---------------------------------------------------------------------
@@ -203,7 +200,7 @@
   }
   document.getElementById('theme').onclick = toggleTheme;
 
-  // Atajos de teclado: 1-7 abre la clase de esa semana, T cambia el tema
+  // Atajos de teclado: 1-6 abre la clase de esa semana, T cambia el tema
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key.toLowerCase() === 't') toggleTheme();
