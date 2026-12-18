@@ -1,6 +1,7 @@
 <!DOCTYPE html>
+<!DOCTYPE html>
 
-<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>Clase 6 · AI Knowledge Assistant</title><style>
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>Clase 6 · AI Knowledge Assistant · Guía reproducible</title><style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
 :root{
  --orange:#ff6329;--orange-d:#e24d14;--cream:#fdfbf6;--ink:#1e0b08;--muted:#6f5f58;
@@ -142,7 +143,7 @@ pre code{background:none;color:inherit;padding:0}
 <button class="round theme" id="theme" title="Cambiar tema (T)">◐</button>
 <button class="round" id="prev" title="Anterior">←</button>
 <button class="btn-orange" id="next">Siguiente →</button>
-<div class="counter" id="counter">04 / 29</div>
+<div class="counter" id="counter">01 / 35</div>
 </div>
 <div class="bar" id="bar"></div>
 </header>
@@ -164,7 +165,7 @@ pre code{background:none;color:inherit;padding:0}
 <div class="slide-inner"><div class="eyebrow">06 · PREPARACIÓN</div><h1>Antes de empezar: reglas del proyecto</h1><div class="accent"></div><ul class="big-list"><li>Credenciales en variables de entorno; nunca en el código, frontend ni prompts compartidos.</li><li>Usar el mismo modelo de embeddings al indexar y al consultar.</li><li>Configurar dimensión 1536 en Pinecone para text-embedding-3-small.</li><li>Cada documento y chunk necesita identificadores estables para evitar duplicados.</li><li>No afirmar que algo funciona si no se ejecutó: cada etapa termina con pruebas observables.</li></ul>
 <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>07 / 35</span></div></div></section><section class="slide" data-index="7">
 <div class="slide-inner"><div class="eyebrow">07 · MÉTODO DE CONSTRUCCIÓN</div><h1>Cómo vamos a trabajar con IA</h1><div class="accent"></div><ul class="big-list"><li>No vamos a pedir “haceme toda la aplicación” en un solo prompt.</li><li>Construimos por fases: especificar → implementar → ejecutar → revisar → aprobar.</li><li>Cada prompt limita el alcance y pide archivos concretos, criterios de aceptación y pruebas.</li><li>Si una fase falla, corregimos esa fase antes de avanzar.</li><li>El código lo genera el asistente; la responsabilidad de verificar la solución sigue siendo nuestra.</li></ul>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>08 / 35</span></div></div></section><section class="slide" data-index="8">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>08 / 35</span></div></div></section><section class="slide" data-index="8"><div class="slide-inner"><div class="eyebrow">08 · HISTORIAL REAL DEL PROYECTO</div><h1>El orden en que realmente lo construimos</h1><div class="accent"></div><div class="columns"><article class="card"><h2>PRIMERO: HACER VISIBLE</h2><ul><li>Commit 1: estructura FastAPI, endpoint /health y una primera pantalla servida por el backend.</li><li>Commit 2: login JWT y pantalla de acceso con roles editor y lector.</li><li>Commit 3: panel de documentos, carga PDF/TXT, detalle de ingesta y espacio de chat.</li></ul></article><article class="card"><h2>DESPUÉS: HACERLO INTELIGENTE</h2><ul><li>PDF: división, conversión visual a Markdown, consolidación y chunking semántico.</li><li>Conocimiento: embeddings, Pinecone, recuperación RAG y fuentes trazables.</li><li>Orquestación: especialistas, Supervisor, grafo visible y persistencia SQLite.</li></ul></article></div><div class="agent-flow">Interfaz desde el inicio → funcionalidad incremental → observabilidad → auditoría</div><p class="note">La secuencia de esta clase se reorganiza para que cada capacidad nueva tenga una representación visible y comprobable en el navegador.</p><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>09 / 35</span></div></div></section><section class="slide" data-index="9"><div class="slide-inner"><div class="eyebrow">09 · REGLA DE TRABAJO</div><h1>Cada prompt termina con una comprobación en el navegador</h1><div class="accent"></div><ul class="big-list"><li>La IA explica en palabras sencillas qué va a modificar y qué archivos necesita tocar.</li><li>Implementa solamente la etapa solicitada y conserva lo que ya funciona.</li><li>Actualiza la interfaz existente para mostrar el avance real: nada de botones decorativos ni estados inventados.</li><li>Ejecuta las pruebas automatizadas y corrige los errores de la etapa actual.</li><li>Indica cómo iniciar el servidor en Windows, qué URL abrir, qué botón pulsar y qué resultado debería verse.</li><li>Si no puede controlar un navegador real, debe decirlo y dejar una prueba manual guiada; nunca afirmar que la verificó.</li><li>El alumno comprueba el resultado y recién entonces continúa con el siguiente prompt.</li></ul><div class="agent-flow">Prompt → cambios → tests → navegador → confirmación → siguiente prompt</div><p class="note">No hace falta saber programar: sí hace falta observar, comparar el resultado esperado y comunicar con precisión qué ocurrió.</p><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>10 / 35</span></div></div></section><section class="slide" data-index="10">
 <div class="slide-inner"><div class="eyebrow">FASE 1 · ARQUITECTURA</div><h1>Prompt 1 · Diseñar antes de programar</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Convertimos la idea en un diseño verificable. El asistente debe explicitar componentes, contratos y decisiones antes de generar archivos.</p><h3 class="check">CHECKPOINT</h3><p>Aprobamos arquitectura, estructura, endpoints y flujos. No seguimos si hay responsabilidades duplicadas o pasos sin definir.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(8)">⧉ Copiar prompt</button></div><pre id="prompt-8">Actuá como arquitecto de software senior especializado en aplicaciones RAG, autenticación segura y sistemas multiagente.
@@ -195,8 +196,18 @@ En esta etapa NO escribas código. Entregá:
 - diseño inicial del grafo multiagente;
 - riesgos técnicos y decisiones pendientes.
 
-No inventes credenciales ni contraseñas. Las credenciales deben existir únicamente en el entorno local del servidor. Marcá explícitamente cualquier supuesto.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>09 / 35</span></div></div></section><section class="slide" data-index="12">
+No inventes credenciales ni contraseñas. Las credenciales deben existir únicamente en el entorno local del servidor. Marcá explícitamente cualquier supuesto.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.</pre></section></div>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>11 / 35</span></div></div></section><section class="slide" data-index="11">
 <div class="slide-inner"><div class="eyebrow">ARQUITECTURA MULTIAGENTE · CONCEPTO</div><h1>¿Por qué dividir el trabajo entre agentes?</h1><div class="accent"></div>
 <p>Un agente es un componente de IA configurado para cumplir una responsabilidad concreta. En vez de pedirle a un único agente que busque, analice, redacte y controle todo, organizamos el trabajo en etapas especializadas.</p>
 <div class="columns">
@@ -205,7 +216,7 @@ No inventes credenciales ni contraseñas. Las credenciales deben existir únicam
 </div>
 <div class="agent-flow">Supervisor → especialistas → validación → respuesta</div>
 <p class="note">No implica necesariamente usar cuatro modelos diferentes: podemos reutilizar el mismo modelo con distintos roles, instrucciones y herramientas.</p>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>10 / 35</span></div></div></section><section class="slide" data-index="13">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>12 / 35</span></div></div></section><section class="slide" data-index="12">
 <div class="slide-inner"><div class="eyebrow">ARQUITECTURA MULTIAGENTE · RESPONSABILIDADES</div><h1>Cuatro roles, cuatro responsabilidades</h1><div class="accent"></div>
 <div class="columns">
 <div class="card"><h2>01 · Supervisor</h2><p><b>Coordina.</b> Recibe la consulta, interpreta qué se necesita, decide qué agente debe actuar y organiza el recorrido. No reemplaza el trabajo especializado.</p><p class="note">Pregunta que resuelve: ¿qué paso corresponde ahora?</p></div>
@@ -213,7 +224,7 @@ No inventes credenciales ni contraseñas. Las credenciales deben existir únicam
 <div class="card"><h2>03 · Analyst</h2><p><b>Analiza.</b> Interpreta los fragmentos recuperados, relaciona conceptos y redacta una respuesta basada en la evidencia disponible.</p><p class="note">Pregunta que resuelve: ¿qué significa la información encontrada?</p></div>
 <div class="card"><h2>04 · Validator</h2><p><b>Controla.</b> Comprueba que la respuesta esté respaldada por las fuentes, detecta contradicciones o afirmaciones sin evidencia y puede pedir una revisión.</p><p class="note">Pregunta que resuelve: ¿podemos confiar en esta respuesta?</p></div>
 </div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>11 / 35</span></div></div></section><section class="slide" data-index="14">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>13 / 35</span></div></div></section><section class="slide" data-index="13">
 <div class="slide-inner"><div class="eyebrow">ARQUITECTURA MULTIAGENTE · EJEMPLO</div><h1>Del mensaje del estudiante a una respuesta fundamentada</h1><div class="accent"></div>
 <div class="question">«¿Qué diferencia existe entre una red neuronal y un árbol de decisión según el material de la cursada?»</div>
 <div class="architecture">
@@ -228,7 +239,7 @@ No inventes credenciales ni contraseñas. Las credenciales deben existir únicam
 <div class="card"><h2>Si encuentra un problema</h2><p>Puede devolver observaciones para que el Analyst revise la respuesta. Si la bibliografía no contiene información suficiente, el sistema debe reconocerlo en lugar de inventar.</p></div>
 </div>
 <p class="note">LangGraph permite representar este proceso como un grafo: nodos para las tareas y transiciones para decidir qué sucede después.</p>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>12 / 35</span></div></div></section><section class="slide" data-index="15">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>14 / 35</span></div></div></section><section class="slide" data-index="14">
 <div class="slide-inner"><div class="eyebrow">FASE 2 · BACKEND BASE</div><h1>Prompt 2 · Crear el esqueleto FastAPI</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Preparamos una base ordenada y ejecutable. Separar responsabilidades evita concentrar todo en un único archivo.</p>
 <div class="structure-callout"><div class="bubble-title">¿Para qué sirve cada carpeta?</div>
@@ -254,8 +265,26 @@ Requisitos:
 - .gitignore para .env, entornos virtuales, cachés y temporales.
 
 No implementes todavía OpenAI, Pinecone, RAG ni agentes.
-Antes de terminar: mostrà el árbol de archivos, explicá instalación y ejecución, probá /health y la ruta del frontend. No declares una prueba exitosa si no la ejecutaste.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>13 / 35</span></div></div></section><section class="slide" data-index="13"><div class="slide-inner"><div class="eyebrow">FASE 2B · SEGURIDAD Y ACCESOS</div><h1>Prompt 2B · Autenticación y autorización JWT</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Protegemos la aplicación con dos cuentas locales definidas en el entorno: editor y lector. JWT identifica la sesión y el backend aplica los permisos en cada endpoint. No hay registro.</p><h3 class="check">CHECKPOINT</h3><p>Editor puede administrar documentos; lector solo consulta. Sin token hay 401, con rol insuficiente hay 403. Las contraseñas se configuran como hashes seguros en .env.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(25)">⧉ Copiar prompt</button></div><pre id="prompt-25">Implementá autenticación y autorización local para AI Knowledge Assistant usando JWT. Integrala en la arquitectura FastAPI existente sin alterar ni romper las funcionalidades ya implementadas.
+Antes de terminar: mostrà el árbol de archivos, explicá instalación y ejecución, probá /health y la ruta del frontend. No declares una prueba exitosa si no la ejecutaste.
+
+INTERFAZ Y CHECKPOINT EN NAVEGADOR:
+- No entregues solo una API: creá una pantalla inicial sencilla, responsive y coherente con AI Knowledge Assistant.
+- Mostrá el estado del servidor consultando GET /health (conectado, cargando o error), una explicación breve del proyecto y un área preparada para las próximas funciones.
+- FastAPI debe servir esa pantalla. Verificá /health y la página desde el navegador. En esta etapa todavía no agregues login, chat funcional ni carga de documentos.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.
+
+ENTREGABLE VISUAL DE ESTA PRIMERA ETAPA:
+La aplicación debe abrir en el navegador desde la URL raíz y mostrar una pantalla inicial real, no una página en blanco. Debe incluir identidad del producto, descripción breve y un indicador que consulte /health. El indicador debe distinguir conectado, verificando y error. La pantalla debe ser usable en desktop y móvil. Esta es la base que se ampliará en los prompts siguientes.</pre></section></div>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>15 / 35</span></div></div></section><section class="slide" data-index="15"><div class="slide-inner"><div class="eyebrow">FASE 2B · SEGURIDAD Y ACCESOS</div><h1>Prompt 2B · Autenticación y autorización JWT</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Protegemos la aplicación con dos cuentas locales definidas en el entorno: editor y lector. JWT identifica la sesión y el backend aplica los permisos en cada endpoint. No hay registro.</p><h3 class="check">CHECKPOINT</h3><p>Editor puede administrar documentos; lector solo consulta. Sin token hay 401, con rol insuficiente hay 403. Las contraseñas se configuran como hashes seguros en .env.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(25)">⧉ Copiar prompt</button></div><pre id="prompt-25">Implementá autenticación y autorización local para AI Knowledge Assistant usando JWT. Integrala en la arquitectura FastAPI existente sin alterar ni romper las funcionalidades ya implementadas.
 
 REQUISITO CENTRAL
 No debe existir registro ni creación de usuarios desde la aplicación. Deben existir exactamente dos cuentas locales, definidas exclusivamente mediante variables de entorno:
@@ -320,7 +349,22 @@ SEGURIDAD Y PRUEBAS
 - Comprobar que no existe endpoint de registro ni creación de usuarios.
 - Verificar que todos los endpoints privados estén protegidos, incluidos los agregados en etapas futuras.
 
-Antes de modificar, inspeccioná la estructura actual y proponé los archivos que vas a tocar. Después implementá únicamente esta etapa, ejecutá pruebas automatizadas y manuales, explicá cómo configurar las variables de entorno y cómo iniciar sesión con ambas cuentas. No afirmes que una prueba pasó si no la ejecutaste.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>14 / 35</span></div></div></section><section class="slide" data-index="14">
+Antes de modificar, inspeccioná la estructura actual y proponé los archivos que vas a tocar. Después implementá únicamente esta etapa, ejecutá pruebas automatizadas y manuales, explicá cómo configurar las variables de entorno y cómo iniciar sesión con ambas cuentas. No afirmes que una prueba pasó si no la ejecutaste.
+
+INTERFAZ Y CHECKPOINT EN NAVEGADOR:
+- Incorporá el formulario de login en la pantalla inicial existente, sin reemplazar el diseño ni romper /health.
+- Después del login, mostrà usuario y rol; el editor debe ver acciones de gestión y el lector solo las de consulta. Ocultarlas no reemplaza la autorización del backend.
+- Probá en navegador ambos roles, logout, sesión expirada y acceso sin sesión. Indicá qué credenciales locales de prueba debe configurar el alumno sin pedir que las comparta.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>16 / 35</span></div></div></section><section class="slide" data-index="16">
 <div class="slide-inner"><div class="eyebrow">FASE 3 · OPENAI</div><h1>Prompt 3 · Conectar el LLM</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Aislamos la comunicación con el proveedor. El endpoint recibe una pregunta y devuelve una respuesta, todavía sin consultar documentos.</p><h3 class="check">CHECKPOINT</h3><p>POST /api/chat funciona, valida entradas y maneja errores sin filtrar secretos.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(10)">⧉ Copiar prompt</button></div><pre id="prompt-10">Implementá el servicio de OpenAI y el primer endpoint de chat dentro de la arquitectura existente.
@@ -336,8 +380,23 @@ Requisitos:
 - Dejar preparada una interfaz que luego pueda recibir contexto RAG.
 
 En esta etapa el chat todavía NO consulta Pinecone.
-Agregá pruebas con dependencias simuladas y una prueba de integración opcional si hay credenciales configuradas. Explicá archivos modificados y cómo verificar el endpoint.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>15 / 35</span></div></div></section><section class="slide" data-index="15">
+Agregá pruebas con dependencias simuladas y una prueba de integración opcional si hay credenciales configuradas. Explicá archivos modificados y cómo verificar el endpoint.
+
+INTERFAZ Y CHECKPOINT EN NAVEGADOR:
+- Agregá al panel autenticado un chat mínimo con historial, campo de pregunta, botón enviar, indicador de espera y mensajes de error.
+- Conectalo a POST /api/chat real. No muestres una respuesta ficticia.
+- Verificá una pregunta y un error controlado desde el navegador. Todavía no presentes resultados como si provinieran de documentos/Pinecone.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.</pre></section></div>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>17 / 35</span></div></div></section><section class="slide" data-index="17">
 <div class="slide-inner"><div class="eyebrow">FASE 4 · DOCUMENTOS</div><h1>Prompt 4 · Ingesta y chunking</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Creamos un servicio de ingesta que coordina el procesamiento documental y controla el estado de cada etapa. No mezclamos la lógica de PDF con los routers ni con el RAG.</p><h3 class="check">CHECKPOINT</h3><p>El endpoint recibe archivos, registra el documento y ejecuta el flujo correcto. Los documentos cortos no pasan por iLovePDF; los largos se dividen en bloques de hasta 3 páginas.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(11)">⧉ Copiar prompt</button></div><pre id="prompt-11">Implementá el servicio de ingesta documental como un módulo independiente dentro de la arquitectura aprobada. En esta etapa diseñá e implementá únicamente la orquestación del pipeline y sus contratos; las etapas especializadas se desarrollarán en los siguientes prompts.
@@ -361,8 +420,23 @@ Contratos:
 - El backend genera document_id, fragment_id, fechas, versión y hashes; no delegues estos datos al LLM.
 - Definí estados, eventos, errores y respuestas de API.
 
-No escribas código todavía para las etapas iLovePDF, visión, consolidación ni chunking: prepará sus interfaces para implementarlas en los siguientes pasos. Mostrá el flujo, los contratos y los criterios de aceptación.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>16 / 35</span></div></div></section><section class="slide" data-index="16"><div class="slide-inner"><div class="eyebrow">FASE 4B · DIVISIÓN PDF</div><h1>Prompt 4B · Dividir con iLovePDF</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Conectamos iLovePDF para separar PDFs de más de 3 páginas en fragmentos consecutivos de hasta 3 páginas, conservando la numeración original.</p><h3 class="check">CHECKPOINT</h3><p>Un PDF de 10 páginas produce cuatro fragmentos: 1–3, 4–6, 7–9 y 10. Un PDF de hasta 3 páginas no llama a iLovePDF.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(21)">⧉ Copiar prompt</button></div><pre id="prompt-21">Implementá la integración con iLovePDF API para dividir documentos PDF extensos.
+No escribas código todavía para las etapas iLovePDF, visión, consolidación ni chunking: prepará sus interfaces para implementarlas en los siguientes pasos. Mostrá el flujo, los contratos y los criterios de aceptación.
+
+INTERFAZ Y CHECKPOINT EN NAVEGADOR:
+- Agregá una sección Documentos visible solo para editor, con selector/arrastrar y soltar PDF/TXT, validación visual y botón de carga.
+- Mostrá cada documento con nombre, tipo, estado real y acceso a detalle. El detalle debe reflejar etapas, fragmentos y eventos que devuelve el backend.
+- Para lector, ocultá la carga y mantené la consulta/visualización permitida. Probá carga válida, formato inválido y permisos.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.</pre></section></div>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>18 / 35</span></div></div></section><section class="slide" data-index="18"><div class="slide-inner"><div class="eyebrow">FASE 4B · DIVISIÓN PDF</div><h1>Prompt 4B · Dividir con iLovePDF</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Conectamos iLovePDF para separar PDFs de más de 3 páginas en fragmentos consecutivos de hasta 3 páginas, conservando la numeración original.</p><h3 class="check">CHECKPOINT</h3><p>Un PDF de 10 páginas produce cuatro fragmentos: 1–3, 4–6, 7–9 y 10. Un PDF de hasta 3 páginas no llama a iLovePDF.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(21)">⧉ Copiar prompt</button></div><pre id="prompt-21">Implementá la integración con iLovePDF API para dividir documentos PDF extensos.
 
 Comportamiento requerido:
 - Leer las credenciales desde variables de entorno/configuración segura. Nunca incluir secretos en el código, frontend, logs ni respuestas.
@@ -380,7 +454,22 @@ Pruebas:
 - Verificar rangos, orden, cantidad de fragmentos y páginas cubiertas exactamente una vez.
 - Simular errores de autenticación, timeout, descarga incompleta y respuesta inesperada.
 
-Antes de implementar, resumí el contrato de iLovePDF que vas a utilizar y cualquier limitación detectada. No inventes endpoints ni parámetros. Después implementá la integración y ejecutá las pruebas.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>17 / 35</span></div></div></section><section class="slide" data-index="17"><div class="slide-inner"><div class="eyebrow">FASE 4C · VISIÓN A MARKDOWN</div><h1>Prompt 4C · Interpretar texto e imágenes</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Cada fragmento se envía a OpenAI con las páginas renderizadas y el texto auxiliar. La salida es Markdown fiel, con descripciones útiles de gráficos, imágenes y esquemas.</p><h3 class="check">CHECKPOINT</h3><p>Cada página está representada, las fórmulas y tablas se conservan, y las descripciones visuales no inventan información.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(22)">⧉ Copiar prompt</button></div><pre id="prompt-22">Implementá la conversión de cada fragmento PDF a Markdown enriquecido mediante una llamada independiente a OpenAI.
+Antes de implementar, resumí el contrato de iLovePDF que vas a utilizar y cualquier limitación detectada. No inventes endpoints ni parámetros. Después implementá la integración y ejecutá las pruebas.
+
+INTERFAZ Y CHECKPOINT EN NAVEGADOR:
+- En el detalle del documento, mostrá la etapa de división, cantidad de páginas y fragmentos con sus rangos originales (por ejemplo 1–3, 4–6, 7–9, 10).
+- Reflejá estados reales: pendiente, procesando, completado o fallido; mostrá errores accionables sin revelar claves.
+- Probá PDF de hasta 3 páginas (sin llamada externa) y uno de más de 3 páginas. No avances si no se conserva el orden.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>19 / 35</span></div></div></section><section class="slide" data-index="19"><div class="slide-inner"><div class="eyebrow">FASE 4C · VISIÓN A MARKDOWN</div><h1>Prompt 4C · Interpretar texto e imágenes</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Cada fragmento se envía a OpenAI con las páginas renderizadas y el texto auxiliar. La salida es Markdown fiel, con descripciones útiles de gráficos, imágenes y esquemas.</p><h3 class="check">CHECKPOINT</h3><p>Cada página está representada, las fórmulas y tablas se conservan, y las descripciones visuales no inventan información.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(22)">⧉ Copiar prompt</button></div><pre id="prompt-22">Implementá la conversión de cada fragmento PDF a Markdown enriquecido mediante una llamada independiente a OpenAI.
 
 Objetivo:
 Convertir cada fragmento en contenido fiel, estructurado y útil para una base de conocimiento RAG. El modelo debe interpretar tanto el texto como los elementos visuales.
@@ -410,7 +499,22 @@ Pruebas:
 - Página con texto, tabla, fórmula, imagen, gráfico y esquema.
 - Verificar que cada página esté representada y que no se altere el orden.
 - Simular respuesta vacía, incompleta, ilegible y error de OpenAI.
-No avances a la consolidación ni al chunking en esta etapa.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>18 / 35</span></div></div></section><section class="slide" data-index="18"><div class="slide-inner"><div class="eyebrow">FASE 4D · CONSOLIDACIÓN</div><h1>Prompt 4D · Unificar el Markdown</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Unimos los resultados parciales en un documento Markdown canónico. El orden de páginas, la trazabilidad y los archivos originales quedan preservados.</p><h3 class="check">CHECKPOINT</h3><p>El documento final cubre todas las páginas una sola vez y puede reconstruirse a partir de los fragmentos guardados.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(23)">⧉ Copiar prompt</button></div><pre id="prompt-23">Implementá la consolidación de los Markdown de todos los fragmentos en un único documento canónico.
+No avances a la consolidación ni al chunking en esta etapa.
+
+INTERFAZ Y CHECKPOINT EN NAVEGADOR:
+- En el detalle, agregá el estado de conversión Markdown por fragmento y una acción para ejecutar/reintentar cuando corresponda.
+- Mostrá qué fragmentos terminaron, advertencias y errores. Permití visualizar o abrir el Markdown generado si existe un endpoint seguro para ello.
+- No simules progreso: cada estado debe corresponder al resultado persistido por el backend.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>20 / 35</span></div></div></section><section class="slide" data-index="20"><div class="slide-inner"><div class="eyebrow">FASE 4D · CONSOLIDACIÓN</div><h1>Prompt 4D · Unificar el Markdown</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Unimos los resultados parciales en un documento Markdown canónico. El orden de páginas, la trazabilidad y los archivos originales quedan preservados.</p><h3 class="check">CHECKPOINT</h3><p>El documento final cubre todas las páginas una sola vez y puede reconstruirse a partir de los fragmentos guardados.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(23)">⧉ Copiar prompt</button></div><pre id="prompt-23">Implementá la consolidación de los Markdown de todos los fragmentos en un único documento canónico.
 
 Requisitos:
 - Esperar a que todos los fragmentos estén en estado completado.
@@ -436,7 +540,22 @@ Pruebas:
 - Fragmentos recibidos fuera de orden.
 - Fragmento faltante, duplicado o fallido.
 - Documento de una sola parte.
-- Reintento de consolidación sin duplicar contenido.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>19 / 35</span></div></div></section><section class="slide" data-index="19"><div class="slide-inner"><div class="eyebrow">FASE 4E · CHUNKING SEMÁNTICO</div><h1>Prompt 4E · Generar chunks semánticos en JSON</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Enviamos el Markdown completo a una segunda llamada de OpenAI. El modelo propone chunks semánticos y devuelve JSON estructurado, sin inventar identificadores ni fechas.</p><h3 class="check">CHECKPOINT</h3><p>El JSON valida, todos los chunks tienen páginas y orden trazables, y el documento puede reconstruirse concatenando los chunks por índice.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(24)">⧉ Copiar prompt</button></div><pre id="prompt-24">Implementá la segunda llamada a OpenAI: recibir el Markdown consolidado y devolver un objeto JSON estructurado con chunks semánticos listos para embeddings e indexación.
+- Reintento de consolidación sin duplicar contenido.
+
+INTERFAZ Y CHECKPOINT EN NAVEGADOR:
+- Mostrá consolidación como una etapa separada y el estado del documento canónico document.md.
+- Cuando esté completado, permití consultar/descargar el Markdown mediante un endpoint protegido y mostrar metadatos básicos (páginas, versión, hash si ya existe en la API).
+- Si falta un fragmento, la interfaz debe mostrar el bloqueo y no indicar éxito.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>21 / 35</span></div></div></section><section class="slide" data-index="21"><div class="slide-inner"><div class="eyebrow">FASE 4E · CHUNKING SEMÁNTICO</div><h1>Prompt 4E · Generar chunks semánticos en JSON</h1><div class="accent"></div><div class="prompt-layout"><aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Enviamos el Markdown completo a una segunda llamada de OpenAI. El modelo propone chunks semánticos y devuelve JSON estructurado, sin inventar identificadores ni fechas.</p><h3 class="check">CHECKPOINT</h3><p>El JSON valida, todos los chunks tienen páginas y orden trazables, y el documento puede reconstruirse concatenando los chunks por índice.</p></aside><section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(24)">⧉ Copiar prompt</button></div><pre id="prompt-24">Implementá la segunda llamada a OpenAI: recibir el Markdown consolidado y devolver un objeto JSON estructurado con chunks semánticos listos para embeddings e indexación.
 
 Objetivo:
 Dividir el documento por unidades de significado, no por cortes arbitrarios de cantidad fija de tokens. Cada chunk debe ser suficientemente autónomo para responder consultas, pero conservar el contexto necesario.
@@ -505,7 +624,22 @@ Validaciones y pruebas:
 - Rechazar o corregir de forma controlada una salida incompleta o inválida antes de generar embeddings.
 - Probar documentos con tablas, fórmulas, gráficos descritos, secciones largas y fragmentos cortos.
 
-Implementá el prompt versionado, la llamada estructurada a OpenAI, los modelos Pydantic, las validaciones y las pruebas. Consultá la documentación vigente de OpenAI Structured Outputs y manejá explícitamente respuestas incompletas, rechazos y errores de API. No continúes a embeddings hasta superar las validaciones.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>20 / 35</span></div></div></section><section class="slide" data-index="20">
+Implementá el prompt versionado, la llamada estructurada a OpenAI, los modelos Pydantic, las validaciones y las pruebas. Consultá la documentación vigente de OpenAI Structured Outputs y manejá explícitamente respuestas incompletas, rechazos y errores de API. No continúes a embeddings hasta superar las validaciones.
+
+INTERFAZ Y CHECKPOINT EN NAVEGADOR:
+- Incorporá en el detalle una vista de cantidad de chunks, índice, sección y páginas de origen.
+- Permití inspeccionar una muestra o el contenido de cada chunk si existe un endpoint protegido.
+- Mostrá advertencias/validación del JSON y no habilites indexación cuando el chunking sea inválido.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.</pre></section></div><div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>22 / 35</span></div></div></section><section class="slide" data-index="22">
 <div class="slide-inner"><div class="eyebrow">FASE 5 · BASE VECTORIAL</div><h1>Prompt 5 · Embeddings + Pinecone</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Convertimos chunks en vectores y los almacenamos. Pinecone permite recuperar fragmentos por similitud semántica y metadatos.</p><h3 class="check">CHECKPOINT</h3><p>La dimensión coincide (1536), los IDs son estables, los metadatos se conservan y la búsqueda devuelve fragmentos relevantes.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(12)">⧉ Copiar prompt</button></div><pre id="prompt-12">Conectá el pipeline de ingesta con OpenAI Embeddings y Pinecone Serverless.
@@ -527,8 +661,23 @@ Implementá:
 
 Usá el mismo modelo y dimensión en ingesta y consulta.
 Evitá duplicados al reingresar documentos: explicá cómo se construyen los IDs.
-Agregá pruebas de upsert y búsqueda; si no hay credenciales, usá mocks y dejalo explícito.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>21 / 35</span></div></div></section><section class="slide" data-index="21">
+Agregá pruebas de upsert y búsqueda; si no hay credenciales, usá mocks y dejalo explícito.
+
+INTERFAZ Y CHECKPOINT EN NAVEGADOR:
+- Agregá al detalle un estado de embeddings e indexación: pendiente, procesando, indexado o fallido.
+- Mostrá cantidad de chunks enviados, namespace y resultado real, sin exponer credenciales.
+- Verificá que el estado visible coincida con la respuesta del backend y que un reintento no duplique vectores.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.</pre></section></div>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>23 / 35</span></div></div></section><section class="slide" data-index="23">
 <div class="slide-inner"><div class="eyebrow">FASE 6 · RETRIEVAL-AUGMENTED GENERATION</div><h1>Prompt 6 · Construir el RAG</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>RAG combina búsqueda documental y generación. El modelo debe responder con evidencia recuperada y reconocer sus límites.</p><h3 class="check">CHECKPOINT</h3><p>Una pregunta respondible devuelve fuentes reales. Una pregunta fuera de la documentación no produce una respuesta inventada.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(13)">⧉ Copiar prompt</button></div><pre id="prompt-13">Implementá el flujo RAG usando los servicios existentes.
@@ -550,10 +699,25 @@ Reglas:
 
 Definí respuesta Pydantic con answer, sources y evidence_status.
 Separá retrieval, armado de contexto y generación.
-Agregá pruebas para una pregunta respondible y otra sin evidencia.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>22 / 35</span></div></div></section><section class="slide" data-index="22">
-<div class="slide-inner"><div class="eyebrow">FASE 7 · FRONTEND</div><h1>Prompt 7 · Interfaz web completa</h1><div class="accent"></div><div class="prompt-layout">
-<aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Conectamos la experiencia del usuario con la API. El frontend nunca debe conocer credenciales ni hablar directamente con Pinecone.</p><h3 class="check">CHECKPOINT</h3><p>Desde el navegador se puede cargar un archivo y enviar una pregunta. La UI muestra errores reales, respuesta y fuentes.</p></aside>
+Agregá pruebas para una pregunta respondible y otra sin evidencia.
+
+INTERFAZ Y CHECKPOINT EN NAVEGADOR:
+- Conectá el chat a RAG y mostrá las fuentes devueltas por el backend (archivo, página y fragmento cuando estén disponibles).
+- Diferenciá visualmente respuesta con evidencia suficiente y abstención por falta de evidencia.
+- No inventes citas ni uses respuestas del LLM sin retrieval. Probá una pregunta respondible y otra sin respaldo documental.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.</pre></section></div>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>24 / 35</span></div></div></section><section class="slide" data-index="24">
+<div class="slide-inner"><div class="eyebrow">FASE 7 · FRONTEND</div><h1>Prompt 7 · Integrar y validar la interfaz completa</h1><div class="accent"></div><div class="prompt-layout">
+<aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>La interfaz ya existe desde el inicio y fue creciendo con cada funcionalidad. Ahora integramos el recorrido completo, corregimos inconsistencias y verificamos que cada control represente una operación real.</p><h3 class="check">CHECKPOINT</h3><p>Editor y lector completan sus recorridos sin errores; carga, estados, chat, fuentes y permisos coinciden con el backend. No se rehace el frontend.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(14)">⧉ Copiar prompt</button></div><pre id="prompt-14">Implementá el frontend funcional y conectalo con los endpoints reales.
 
 A) Chat:
@@ -577,8 +741,22 @@ Condiciones:
 - Manejar errores HTTP y estados vacíos.
 - Si implementás streaming, debe ser real desde backend; si no, usar respuesta normal.
 
-Probá el recorrido completo desde el navegador y documentá resultados.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>23 / 35</span></div></div></section><section class="slide"><div class="slide-inner"><div class="eyebrow">TEORÍA · PATRÓN SUPERVISOR</div><h1>El Supervisor coordina; los especialistas ejecutan</h1><div class="accent"></div>
+Probá el recorrido completo desde el navegador y documentá resultados.
+
+IMPORTANTE: el frontend no se construye recién ahora. Ya debe existir desde las primeras etapas (pantalla base, login, documentos y chat). No lo reemplaces ni lo rehagas.
+
+En esta etapa integrá y completá el recorrido visual existente: estados de carga, errores, fuentes, detalle de documentos, permisos por rol, accesibilidad y diseño responsive. Cada control debe llamar a un endpoint real. Revisá el flujo completo desde el navegador y corregí inconsistencias sin introducir nuevas funcionalidades de backend.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.</pre></section></div>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>25 / 35</span></div></div></section><section class="slide" data-index="25"><div class="slide-inner"><div class="eyebrow">TEORÍA · PATRÓN SUPERVISOR</div><h1>El Supervisor coordina; los especialistas ejecutan</h1><div class="accent"></div>
 <p>El Supervisor lee el estado actual, decide qué especialista debe intervenir y determina si el proceso puede finalizar o necesita otro paso.</p>
 <div class="agent-flow">START → Supervisor → Especialista → Supervisor → … → END</div>
 <div class="columns">
@@ -590,7 +768,7 @@ Probá el recorrido completo desde el navegador y documentá resultados.</pre></
 </article>
 </div>
 <p class="note">Regla de diseño: el Supervisor no debe hacer el trabajo del Retriever o del Analyst. Su función es decidir y coordinar.</p>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>26 / 35</span></div></div></section><section class="slide" data-index="23">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>26 / 35</span></div></div></section><section class="slide" data-index="26">
 <div class="slide-inner"><div class="eyebrow">FASE 8 · LANGGRAPH</div><h1>Prompt 8 · Diseñar el equipo de agentes</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Pasamos de una cadena lineal a un flujo coordinado. Primero definimos responsabilidades, estado y rutas para evitar agentes redundantes.</p><h3 class="check">CHECKPOINT</h3><p>El grafo tiene entradas, salidas, rutas y límite de iteraciones definidos. Cada agente aporta una responsabilidad.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(15)">⧉ Copiar prompt</button></div><pre id="prompt-15">Diseñá, sin implementar todavía, un grafo jerárquico con LangGraph:
@@ -608,8 +786,18 @@ Definí:
 - máximo de iteraciones para evitar ciclos;
 - formato final y trazabilidad.
 
-No escribas código todavía. Explicá por qué cada tarea necesita un agente y cuáles podrían ser funciones normales.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>27 / 35</span></div></div></section><section class="slide"><div class="slide-inner"><div class="eyebrow">TEORÍA · ESTADO COMPARTIDO</div><h1>El estado es el contrato de comunicación</h1><div class="accent"></div>
+No escribas código todavía. Explicá por qué cada tarea necesita un agente y cuáles podrían ser funciones normales.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.</pre></section></div>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>27 / 35</span></div></div></section><section class="slide" data-index="27"><div class="slide-inner"><div class="eyebrow">TEORÍA · ESTADO COMPARTIDO</div><h1>El estado es el contrato de comunicación</h1><div class="accent"></div>
 <p>Los agentes no deberían depender de variables globales ni modificar cualquier dato a voluntad. El estado define qué información circula y qué parte puede actualizar cada nodo.</p>
 <div class="columns">
 <article class="card"><h2>ESTADO ESTRUCTURADO</h2>
@@ -621,7 +809,7 @@ No escribas código todavía. Explicá por qué cada tarea necesita un agente y 
 <p><b>Consistencia eventual:</b> durante un intervalo puede haber componentes con versiones recientes distintas del estado.</p>
 </article>
 </div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>28 / 35</span></div></div></section><section class="slide" data-index="24">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>28 / 35</span></div></div></section><section class="slide" data-index="28">
 <div class="slide-inner"><div class="eyebrow">FASE 9 · ESTADO</div><h1>Prompt 9 · Definir el estado compartido</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>En LangGraph, el estado es el contexto común que conecta nodos. Un contrato claro evita sobrescrituras y dependencias ocultas.</p><h3 class="check">CHECKPOINT</h3><p>Podemos inspeccionar el estado antes y después de cada nodo. Los tipos y propietarios de los campos están claros.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(16)">⧉ Copiar prompt</button></div><pre id="prompt-16">Definí el estado compartido de LangGraph como un modelo tipado y documentado.
@@ -640,8 +828,18 @@ Debe contemplar como mínimo:
 Para cada campo indicá tipo, quién lo crea/modifica, si se acumula o reemplaza, valor inicial y validaciones.
 Evitá guardar secretos o datos innecesarios.
 Asegurá que cada nodo actualice solamente los campos que le corresponden.
-No implementes todavía el grafo completo: entregá contrato y ejemplos de estado antes/después.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>29 / 35</span></div></div></section><section class="slide" data-index="25">
+No implementes todavía el grafo completo: entregá contrato y ejemplos de estado antes/después.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.</pre></section></div>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>29 / 35</span></div></div></section><section class="slide" data-index="29">
 <div class="slide-inner"><div class="eyebrow">FASE 10 · NODOS</div><h1>Prompt 10 · Implementar especialistas</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Implementamos cada especialista por separado. Reutilizamos servicios existentes y hacemos que cada nodo tenga un contrato testeable.</p><h3 class="check">CHECKPOINT</h3><p>Cada nodo se prueba aislado y actualiza solo sus campos. Validator detecta falta de evidencia.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(17)">⧉ Copiar prompt</button></div><pre id="prompt-17">Implementá los nodos especialistas usando el estado aprobado.
@@ -658,15 +856,29 @@ Condiciones:
 - Analyst no inventa fuentes.
 - Validator señala afirmaciones no respaldadas.
 
-Agregá pruebas unitarias por nodo con estados controlados y ejemplos de entrada/salida.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>30 / 35</span></div></div></section><section class="slide"><div class="slide-inner"><div class="eyebrow">TEORÍA · ERRORES Y BUENAS PRÁCTICAS</div><h1>Cuatro errores que debemos prevenir</h1><div class="accent"></div>
+Agregá pruebas unitarias por nodo con estados controlados y ejemplos de entrada/salida.
+
+INTERFAZ Y CHECKPOINT EN NAVEGADOR:
+- Prepará el panel de observabilidad del chat para mostrar los nombres de los nodos y sus estados, pero no inventes ejecuciones: si el backend aún no emite eventos, indicá “sin traza disponible”.
+- Mostrá errores por nodo de forma comprensible y sin contenido sensible.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.</pre></section></div>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>30 / 35</span></div></div></section><section class="slide" data-index="30"><div class="slide-inner"><div class="eyebrow">TEORÍA · ERRORES Y BUENAS PRÁCTICAS</div><h1>Cuatro errores que debemos prevenir</h1><div class="accent"></div>
 <div class="columns">
 <article class="card"><h2>1 · SUPERVISOR TODÓLOGO</h2><p>Si coordina y además investiga, analiza y redacta, perdemos la especialización.</p><p><b>Mejor:</b> delegar la ejecución y reservarle las decisiones de flujo.</p></article>
 <article class="card"><h2>2 · SIN CONTRATOS</h2><p>Los nodos esperan campos distintos o devuelven estructuras incompatibles.</p><p><b>Mejor:</b> definir un estado tipado y validar entradas/salidas.</p></article>
 <article class="card"><h2>3 · BUCLE INFINITO</h2><p>Supervisor y agentes se piden correcciones sin una condición de parada.</p><p><b>Mejor:</b> límite de iteraciones, criterio de suficiencia y ruta a END.</p></article>
 <article class="card"><h2>4 · ESTADO COMPARTIDO MUTABLE</h2><p>Varios nodos pisan datos o modifican listas globales.</p><p><b>Mejor:</b> cada nodo devuelve solo sus campos y maneja excepciones.</p></article>
 </div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>31 / 35</span></div></div></section><section class="slide" data-index="26">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>31 / 35</span></div></div></section><section class="slide" data-index="31">
 <div class="slide-inner"><div class="eyebrow">FASE 11 · ORQUESTACIÓN</div><h1>Prompt 11 · Supervisor y grafo</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>El Supervisor coordina el trabajo y toma decisiones de enrutamiento. LangGraph ejecuta los nodos y conserva el estado.</p><h3 class="check">CHECKPOINT</h3><p>Se verifican todas las rutas. El grafo siempre termina y devuelve respuesta estructurada.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(18)">⧉ Copiar prompt</button></div><pre id="prompt-18">Implementá el Supervisor y conectá el grafo completo con LangGraph.
@@ -688,8 +900,23 @@ Requisitos:
 - integrar con endpoint de chat sin romper el RAG existente.
 
 No permitas ciclos infinitos.
-Probá ruta normal, recuperación adicional, abstención y error de nodo.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>32 / 35</span></div></div></section><section class="slide"><div class="slide-inner"><div class="eyebrow">GUÍA DE TRABAJO · PARA CONTINUAR EN CASA</div><h1>Cómo aplicar los prompts sin perder el control</h1><div class="accent"></div>
+Probá ruta normal, recuperación adicional, abstención y error de nodo.
+
+INTERFAZ Y CHECKPOINT EN NAVEGADOR:
+- Conectá el panel de observabilidad a la traza real que devuelve el grafo. Mostrá Supervisor, Retriever, Analyst, Validator, retornos y finalización en el orden real de ejecución.
+- Diferenciá ejecutado, en curso, omitido y fallido. No dibujes pasos que no ocurrieron.
+- Probá en navegador una ejecución normal, una abstención y una revisión/reintento.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.</pre></section></div>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>32 / 35</span></div></div></section><section class="slide" data-index="32"><div class="slide-inner"><div class="eyebrow">GUÍA DE TRABAJO · PARA CONTINUAR EN CASA</div><h1>Cómo aplicar los prompts sin perder el control</h1><div class="accent"></div>
 <div class="columns">
 <article class="card"><h2>EN CADA PROMPT</h2>
 <ul><li>Ubicá el prompt en la fase correspondiente del proyecto.</li><li>Copialo completo en el asistente que trabaja sobre tu repositorio.</li><li>Pedí que inspeccione primero los archivos existentes.</li><li>Revisá qué archivos modificó y por qué.</li><li>Ejecutá las pruebas indicadas antes de avanzar.</li></ul>
@@ -700,7 +927,7 @@ Probá ruta normal, recuperación adicional, abstención y error de nodo.</pre><
 </div>
 <div class="agent-flow">Copiar → Aplicar → Inspeccionar cambios → Ejecutar → Corregir → Recién entonces continuar</div>
 <p class="note">La meta es que puedas reproducir el proceso en casa, entendiendo cada decisión y no simplemente acumulando código generado.</p>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>33 / 35</span></div></div></section><section class="slide" data-index="27">
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>33 / 35</span></div></div></section><section class="slide" data-index="33">
 <div class="slide-inner"><div class="eyebrow">FASE 12 · PERSISTENCIA</div><h1>Prompt 12 · Checkpoint y continuidad</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Un checkpointer permite guardar y recuperar el estado del grafo. No es lo mismo que la base vectorial ni el historial del chat.</p><h3 class="check">CHECKPOINT</h3><p>Una conversación continúa su estado y otra permanece aislada. Se entiende qué persiste y qué no.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(19)">⧉ Copiar prompt</button></div><pre id="prompt-19">Agregá persistencia del estado con un checkpointer de LangGraph adecuado para desarrollo local (por ejemplo SQLite).
@@ -720,8 +947,23 @@ Explicá la diferencia entre:
 4) memoria conversacional: historial/contexto entre mensajes.
 
 No guardes API keys ni secretos.
-Probá continuidad de un thread y aislamiento entre dos threads.</pre></section></div>
-<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>34 / 35</span></div></div></section><section class="slide" data-index="28">
+Probá continuidad de un thread y aislamiento entre dos threads.
+
+INTERFAZ Y CHECKPOINT EN NAVEGADOR:
+- Permití identificar/continuar conversaciones separadas (thread_id) sin mostrar identificadores técnicos innecesarios al alumno.
+- Al recargar la página, comprobá la continuidad del hilo actual; al abrir otro, verificá que el historial/estado no se mezcle.
+- Mostrá errores de persistencia de forma visible y recuperable.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.</pre></section></div>
+<div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>34 / 35</span></div></div></section><section class="slide" data-index="34">
 <div class="slide-inner"><div class="eyebrow">FASE 13 · VALIDACIÓN</div><h1>Prompt 13 · Auditoría y pruebas</h1><div class="accent"></div><div class="prompt-layout">
 <aside class="explain"><h3>QUÉ VAMOS A LOGRAR</h3><p>Cerramos con evidencia. Una aplicación no está terminada porque el código exista: debe superar pruebas reproducibles.</p><h3 class="check">CHECKPOINT</h3><p>Matriz de pruebas con PASS/FAIL/BLOCKED y evidencia. Los bloqueos externos quedan identificados.</p></aside>
 <section class="prompt-card"><div class="prompt-head"><span>PROMPT PARA COPIAR</span><button class="copy" onclick="copyPrompt(20)">⧉ Copiar prompt</button></div><pre id="prompt-20">Realizá una revisión integral del proyecto. No agregues funcionalidades antes de auditar.
@@ -741,7 +983,22 @@ Verificá:
 
 Ejecutá pruebas automatizadas y pruebas de integración cuando haya credenciales.
 Entregá matriz: requisito, prueba, resultado (PASS/FAIL/BLOCKED), evidencia y acción pendiente.
-No marques PASS si no ejecutaste la prueba. Priorizá fallas críticas y proponé correcciones pequeñas.</pre></section></div>
+No marques PASS si no ejecutaste la prueba. Priorizá fallas críticas y proponé correcciones pequeñas.
+
+CHECKPOINT VISUAL FINAL:
+- Además de tests y endpoints, recorré la aplicación como editor y como lector desde el navegador.
+- Incluí en la matriz de auditoría pruebas visuales: login, permisos, carga, estados de ingesta, chat, fuentes, traza de agentes y continuidad de conversación.
+- Diferenciá PASS automatizado, PASS manual realmente ejecutado y BLOCKED por falta de credenciales/servicios externos.
+
+PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
+- Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
+- Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
+- Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
+- Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
+- Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
+- No avances al siguiente prompt hasta que yo confirme que el checkpoint funciona. Sugerí un mensaje de commit de Git para guardar esta etapa después de verificarla.
+- Nunca solicites que copie fragmentos de código manualmente si podés modificar los archivos del proyecto. No expongas secretos ni pidas pegarlos en el chat.</pre></section></div>
 <div class="footer"><span>AI KNOWLEDGE ASSISTANT · CLASE 6</span><span>35 / 35</span></div></div></section>
 </div>
 <script>
