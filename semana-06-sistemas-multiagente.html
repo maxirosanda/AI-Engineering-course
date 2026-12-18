@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <!DOCTYPE html>
 
 <html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>Clase 6 · AI Knowledge Assistant · Guía reproducible</title><style>
@@ -185,6 +186,8 @@ Autorización:
 - Los permisos se validan siempre en el backend; ocultar botones en el frontend no constituye seguridad.
 - No existe registro, alta de usuarios, recuperación pública ni administración de usuarios desde la interfaz.
 
+La interfaz gráfica es un requisito central desde el primer commit, no una tarea cosmética para el final. Definí una guía visual estable que permita construir progresivamente la misma interfaz en todas las etapas: paleta cálida beige/terracota, tipografía Inter con acento Georgia, tarjetas claras, diseño responsive, hero inicial, login, documentos, chat y panel de observabilidad. Los prompts siguientes deben extender la misma interfaz y no rediseñarla.
+
 En esta etapa NO escribas código. Entregá:
 - arquitectura por capas y responsabilidades;
 - estructura de carpetas;
@@ -202,6 +205,7 @@ PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
@@ -267,15 +271,26 @@ Requisitos:
 No implementes todavía OpenAI, Pinecone, RAG ni agentes.
 Antes de terminar: mostrà el árbol de archivos, explicá instalación y ejecución, probá /health y la ruta del frontend. No declares una prueba exitosa si no la ejecutaste.
 
+SISTEMA VISUAL MAESTRO (DEBE SER LA BASE DE TODA LA APLICACIÓN):
+- Reproducí una interfaz cálida, minimalista y editorial; no uses una plantilla dashboard genérica, Bootstrap, Tailwind ni una estética distinta.
+- Paleta fija: fondo general #f5f1e9; texto principal #292821; texto secundario #6c695f; terracota principal #a45e35; terracota suave #b56a3d; superficies #faf8f3 y #fffefa; bordes #dfd8ca / #e5ded2; estados: verde #27956a, ámbar #c58b36 y error #b9473b.
+- Tipografía: Inter/system-ui para interfaz; Georgia serif únicamente para la palabra destacada del título principal. Títulos con tracking negativo, textos secundarios suaves y etiquetas eyebrow en mayúsculas, terracota, tamaño pequeño y espaciado amplio.
+- Contenedor principal centrado, ancho máximo inicial 920 px y luego 1080 px cuando aparezcan los paneles; fondo sin navegación lateral permanente. Tarjetas con fondo claro, borde fino, radios de 14–20 px y sombras muy sutiles.
+- Botones principales terracota con texto blanco; botones secundarios beige; estados como píldoras redondeadas. Inputs blancos, bordes beige y foco terracota.
+- Responsive real: en escritorio aprovechar el ancho sin estirar excesivamente los textos; en móvil usar una columna, márgenes reducidos y controles que no desborden.
+- La identidad visible inicial debe decir “AI KNOWLEDGE ASSISTANT”, título “Tu conocimiento, conectado.” (segunda palabra destacada en serif/terracota) y descripción “Un espacio privado para consultar tu conocimiento documental.”
+- Definí variables CSS para estos colores y estilos compartidos. No dupliques reglas ni cambies los valores en prompts posteriores.
+
 INTERFAZ Y CHECKPOINT EN NAVEGADOR:
 - No entregues solo una API: creá una pantalla inicial sencilla, responsive y coherente con AI Knowledge Assistant.
-- Mostrá el estado del servidor consultando GET /health (conectado, cargando o error), una explicación breve del proyecto y un área preparada para las próximas funciones.
+- Mostrá el estado del servidor consultando GET /health (conectado, cargando o error), una explicación breve del proyecto y un área preparada para las próximas funciones. Conservá la composición editorial descripta en SISTEMA VISUAL MAESTRO: etiqueta superior, título grande de dos líneas, bajada y píldora de estado; no agregues sidebar, navbar ni dashboard prematuro.
 - FastAPI debe servir esa pantalla. Verificá /health y la página desde el navegador. En esta etapa todavía no agregues login, chat funcional ni carga de documentos.
 
 PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
@@ -360,6 +375,7 @@ PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
@@ -391,6 +407,7 @@ PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
@@ -431,6 +448,7 @@ PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
@@ -465,6 +483,7 @@ PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
@@ -510,6 +529,7 @@ PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
@@ -551,6 +571,7 @@ PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
@@ -635,6 +656,7 @@ PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
@@ -672,6 +694,7 @@ PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
@@ -710,6 +733,7 @@ PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
@@ -743,6 +767,39 @@ Condiciones:
 
 Probá el recorrido completo desde el navegador y documentá resultados.
 
+REFERENCIA VISUAL CONCRETA: la interfaz final debe conservar la misma apariencia y composición del AI Knowledge Assistant del proyecto de referencia. Si el repositorio ya contiene frontend/index.html, frontend/css/styles.css y frontend/js/app.js, inspeccionalos y tomalos como fuente de verdad: mejoralos sin reemplazar su identidad ni reescribirlos desde cero. Si el alumno parte de cero, reproducí esta especificación:
+
+1. ESTRUCTURA GENERAL
+- Un único contenedor principal centrado (máximo aproximado 1080 px), fondo #f5f1e9, tipografía Inter/system-ui y texto #292821.
+- Encabezado/hero arriba: eyebrow “AI KNOWLEDGE ASSISTANT”, H1 “Tu conocimiento, conectado.” con “conectado.” en Georgia/terracota #b56a3d, bajada breve y luego sesión/estado.
+- No inventar sidebar, navegación superior pesada, paneles oscuros, gradientes ni estética SaaS genérica.
+
+2. SESIÓN Y LOGIN
+- Login como tarjeta clara (#faf8f3), borde #dfd8ca, radio cercano a 18 px; campos blancos, labels legibles y botón terracota.
+- Con sesión: fila con usuario, botón secundario “Cerrar sesión”, píldora de estado y descripción del rol. No mostrar contenido privado hasta verificar /api/auth/me.
+- Editor y lector comparten identidad visual; solo cambian las acciones permitidas. La autorización real siempre es del backend.
+
+3. PANEL DOCUMENTOS
+- Encabezado “BASE DE CONOCIMIENTO / Documentos”, texto explicativo y contador alineado a la derecha.
+- Si falta iLovePDF, aviso ámbar visible y entendible.
+- Zona de carga amplia, clara y con borde discontinuo: símbolo de subida, “Arrastrá tus archivos acá”, selector, formatos permitidos, archivos seleccionados y botón “Subir documentos”.
+- Debajo, barra “Archivos cargados”, acción “Actualizar” y tarjetas en grilla adaptable. Cada tarjeta presenta icono PDF/TXT, nombre, fecha/tamaño si existen, estado (Pendiente/Procesando/Completado/Fallido) y progreso real.
+- El detalle de un documento es una tarjeta expandida con resumen, etapas del pipeline, fragmentos y actividad/eventos; errores visibles y comprensibles. No inventar porcentajes ni estados.
+
+4. CHAT Y OBSERVABILIDAD
+- En escritorio, chat y panel “Cómo procesa tu consulta” en dos columnas: chat más ancho (aprox. 1.45fr) y observabilidad más angosta (aprox. .85fr); en pantallas menores a 900 px apilar en una sola columna.
+- Chat en tarjeta clara: encabezado “ASISTENTE IA / Probá una conversación”, indicador de conexión, historial con burbujas diferenciadas usuario/asistente, estado de espera/error, caja de texto y botón terracota “Enviar”. Pie con atajo Enter/Shift+Enter y “Limpiar conversación”.
+- Fuentes debajo de la respuesta con archivo y página/chunk cuando el backend los devuelva.
+- Panel de observabilidad: título “Cómo procesa tu consulta”, estado, nodos Supervisor, Retriever, Analyst, Validator y Finalizer, flechas/retornos, leyenda ejecutado/en curso/pendiente, traza textual real y desplegable “¿Qué ocurre dentro del LLM?”. En móvil debe quedar debajo del chat.
+- La traza refleja únicamente eventos reales del backend; si no hay traza, mostrar “Sin traza disponible”, nunca una animación o recorrido ficticio.
+
+5. DETALLES VISUALES Y ACCESIBILIDAD
+- Tarjetas claras #faf8f3 / #fffefa, bordes beige (#dfd8ca/#e5ded2), radios 9–20 px, sombras apenas perceptibles.
+- Terracota #a45e35 para acciones/enlaces; beige #e8e1d5 para acciones secundarias; verde para completado, ámbar para procesando/advertencias, rojo para errores.
+- Mantener jerarquía, espacios amplios, textos secundarios #777164/#898477, etiquetas eyebrow pequeñas en terracota.
+- Estados vacíos, carga, error, éxito y deshabilitado deben tener tratamiento visual consistente. Formularios con labels, foco visible, roles ARIA y navegación por teclado.
+- No cambiar el diseño para “modernizarlo”. La meta es reproducirlo fielmente y hacer crecer la misma interfaz paso a paso.
+
 IMPORTANTE: el frontend no se construye recién ahora. Ya debe existir desde las primeras etapas (pantalla base, login, documentos y chat). No lo reemplaces ni lo rehagas.
 
 En esta etapa integrá y completá el recorrido visual existente: estados de carga, errores, fuentes, detalle de documentos, permisos por rol, accesibilidad y diseño responsive. Cada control debe llamar a un endpoint real. Revisá el flujo completo desde el navegador y corregí inconsistencias sin introducir nuevas funcionalidades de backend.
@@ -751,6 +808,7 @@ PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
@@ -792,6 +850,7 @@ PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
@@ -834,6 +893,7 @@ PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
@@ -866,6 +926,7 @@ PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
@@ -911,6 +972,7 @@ PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
@@ -958,6 +1020,7 @@ PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
@@ -994,6 +1057,7 @@ PROTOCOLO OBLIGATORIO DE TRABAJO (el alumno no sabe programar):
 - Explicá brevemente y en lenguaje sencillo qué vas a hacer. Antes de modificar, inspeccioná el repositorio y enumerá los archivos que pensás tocar; si el proyecto aún no existe, proponé la estructura inicial.
 - Trabajá exclusivamente en el alcance de este prompt. No rehagas lo que ya funciona, no borres datos y no adelantes funcionalidades de etapas futuras.
 - Mantené y actualizá la interfaz web existente en esta misma etapa. Todo estado mostrado debe venir del backend real; no uses datos ficticios para simular éxito.
+- CONTRATO VISUAL OBLIGATORIO: conservá la misma identidad visual y estructura de AI Knowledge Assistant definida en el Prompt 2 y detallada en el Prompt 12. No cambies paleta, tipografía, anchos, bordes, radios, espaciado, jerarquía ni distribución para introducir un diseño distinto. Cada etapa amplía la misma aplicación; no crea una pantalla paralela ni reemplaza las anteriores. Reutilizá los componentes HTML/CSS existentes y sus clases; si necesitás modificarlos, hacelo de forma incremental y consistente.
 - Ejecutá las pruebas automatizadas pertinentes. Si fallan, corregí esta etapa y volvé a ejecutarlas antes de darla por terminada. No declares PASS ni éxito sin evidencia.
 - Al finalizar, indicá: archivos modificados, qué cambió, comandos exactos para Windows PowerShell, URL local que debo abrir, pasos concretos para probarlo en el navegador y resultado esperado.
 - Si no podés abrir/controlar un navegador real, aclaralo: no afirmes que la prueba visual fue ejecutada. Dejá instrucciones para que yo la haga y te informe el resultado.
